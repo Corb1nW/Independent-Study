@@ -76,9 +76,32 @@ def test_predictions_and_counts(data, official):
     assert [p["id"] for p in data["predictions"]] == ["KNEE", "H1", "H2", "H3", "H4"]
     assert all(p["outcome"] == "supported" for p in data["predictions"])
     rec = data["records"]
-    assert rec["decisions"] == 63 and rec["pull_requests"] == 57
+    assert rec["decisions"] == 63
+    assert (rec["merged_pull_requests"], rec["last_merged_pull_request"], rec["review_records"]) == (56, 57, 56)
     assert data["growth"] == {"added_d4": 2, "added_d5": 27, "code_files_changed": 0, "data_commits": 2}
     assert data["anatomy"] == {"total": 102, "before_d5": 56}
+
+
+def test_prediction_results_and_quiz_units(data):
+    res = {p["id"]: p["result"] for p in data["predictions"]}
+    assert res["KNEE"] == "Male 5.8 → 0.0, Gait2392 6.4 → 0.0 N·m; female stayed at 0"
+    assert res["H4"].endswith("; not zero")
+    assert data["quiz"]["by_body"]["male"]["full"] == ["vas_med_r", "vas_int_r", "vas_lat_r"]
+    assert data["quiz"]["by_body"]["female"]["full"] == ["vas_med_r", "vas_lat_r"]   # intermedius below 100% there
+
+
+def test_declared_model_difference_is_on_the_card(data):
+    tfl = data["muscles"]["tfl_r"]
+    assert "knee flexion" in tfl["does"]   # what the anatomy source says
+    assert {"joint": "knee", "drives": "knee extension", "kind": "model and source disagree",
+            "knees": ["moving", "fixed"]} in tfl["model_notes"]   # what the model path does (D-063)
+    assert data["muscles"]["gem_r"]["entry_entity"] == "Right Superior Gemellus"
+
+
+def test_decision_count_rejects_gaps():
+    assert ov.decision_count("### D-001\n#### D-001\n### D-002\n") == 2
+    with pytest.raises(SystemExit):
+        ov.decision_count("### D-001\n### D-003\n")
 
 
 def test_verdict_parser():

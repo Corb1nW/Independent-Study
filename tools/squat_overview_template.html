@@ -162,14 +162,15 @@ footer code { font-size: 12.5px; overflow-wrap: anywhere }
 
 <section class="chapter wrap" id="meet">
   <div class="chap-num">1 · Meet the model</div>
-  <h2>Squat along. Every coloured line is a muscle.</h2>
-  <p class="intro">Hotter colours and thicker lines mean a muscle is working harder. The computer works out how hard
-    each muscle has to pull so that the leg follows the squat. <b>Click any muscle</b> to see what it is.</p>
+  <h2>Squat along. Every coloured line is a modeled muscle.</h2>
+  <p class="intro">The squat motion is given to the model. For every moment, the computer works out how strongly each
+    of the 43 modeled muscle units on one leg must be activated to supply the joint torques the motion needs. Hotter
+    colours and thicker lines mean higher <b>activation</b> (0% relaxed, 100% maximum). <b>Click any muscle</b> to see what it is.</p>
   <div class="stage">
     <div>
       <svg id="figure" viewBox="40 30 330 390" role="img" aria-label="Stick figure squatting with coloured muscle lines"></svg>
       <div class="legend-grad" aria-hidden="true"></div>
-      <div class="legend-row"><span>relaxed (0%)</span><span>effort</span><span>maximum (100%)</span></div>
+      <div class="legend-row"><span>relaxed (0%)</span><span>model activation</span><span>maximum (100%)</span></div>
     </div>
     <div class="controls">
       <div class="row"><button class="btn" id="play" type="button">Pause</button>
@@ -177,7 +178,7 @@ footer code { font-size: 12.5px; overflow-wrap: anywhere }
       <div class="row"><span class="lbl">Body</span><div class="seg" id="bodies"></div></div>
       <div class="row"><span class="lbl">Muscles</span><div class="seg" id="sets"></div></div>
       <div class="joints" id="joints"></div>
-      <div class="panel"><h3>Working hardest right now</h3><div class="bars" id="bars"></div></div>
+      <div class="panel"><h3>Highest activation right now</h3><div class="bars" id="bars"></div></div>
       <div class="panel card" id="card"></div>
     </div>
   </div>
@@ -214,17 +215,19 @@ footer code { font-size: 12.5px; overflow-wrap: anywhere }
 <section class="chapter wrap" id="mystery">
   <div class="chap-num">4 · A real result: the knee mystery</div>
   <h2>When the model said “I can't do this,” we treated it like a clue.</h2>
-  <p class="intro">“Reserve torque” is the extra twisting force at a joint that the muscles <b>could not</b> supply.
-    Zero means the muscles can do the squat on their own.</p>
+  <p class="intro">At each moment, the computer looks for the muscle activations that make the <b>largest gap</b>
+    between the torque a joint needs and what the muscles supply as small as possible. That smallest-possible gap is the
+    “missing torque”. Zero means the model's muscles can supply every joint torque the squat needs at that moment.</p>
   <div class="clues" id="clues"></div>
   <div class="grid2">
     <div class="panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Missing torque over the squat</h3><div class="seg" id="knee-bodies"></div></div>
       <div id="knee-legend" style="margin:10px 0 4px"></div><svg id="knee-chart" viewBox="0 0 560 300" role="img" aria-label="Reserve torque over time for hinge and moving knee"></svg>
       <p class="small" id="knee-note" style="margin:6px 0 0"></p></div>
-    <div class="panel"><h3>Hinge versus a real knee (sketch)</h3>
+    <div class="panel"><h3>Why a knee isn't a hinge (sketch)</h3>
       <svg id="knee-diagram" viewBox="0 0 520 300" role="img" aria-label="Schematic: a pin hinge compared with a knee whose contact point rolls and slides"></svg>
-      <p class="small" style="margin:6px 0 0">Not to scale. In a real knee the thigh bone's rounded end rolls and slides on the shin bone as
-        it bends, so the joint's centre moves. That changes how much leverage the thigh muscles have.</p></div>
+      <p class="small" style="margin:6px 0 0">The biology behind the idea, not to scale. In a real knee the thigh bone's rounded end rolls and
+        slides on the shin bone as it bends, so the joint's centre moves, which changes the thigh muscles' leverage. The model doesn't
+        simulate the rolling contact: it uses OpenSim's moving-centre knee, whose centre shifts with the bend angle.</p></div>
   </div>
 </section>
 
@@ -244,11 +247,11 @@ footer code { font-size: 12.5px; overflow-wrap: anywhere }
       <li><b>Tests aren't science.</b> Passing tests means the code does what it says, not that the biology is right.</li>
     </ul></div>
   </div>
-  <div class="panel" style="margin-top:18px"><h3>Every review of the squat model, in order</h3>
+  <div class="panel" style="margin-top:18px"><h3 id="ladder-title"></h3>
     <p class="small" style="margin:0 0 12px" id="ladder-note"></p><div class="ladder" id="ladder"></div></div>
   <h3 style="margin:28px 0 12px;font-size:26px">What the reviewer caught</h3>
   <div class="grid3" id="catches"></div>
-  <h3 style="margin:28px 0 12px;font-size:26px">How we know the math is right</h3>
+  <h3 style="margin:28px 0 12px;font-size:26px">How we checked the calculations</h3>
   <div class="grid3" id="verify"></div>
   <h3 style="margin:28px 0 4px;font-size:26px">From Phase A to Stage D5, step by step</h3>
   <div class="timeline" id="timeline"></div>
@@ -276,11 +279,11 @@ footer code { font-size: 12.5px; overflow-wrap: anywhere }
   <div class="chap-num">7 · What's next</div>
   <h2>From a designed squat to real people, and beyond.</h2>
   <div class="grid3">
-    <div class="panel next"><h3>Compare with real squats</h3><p style="margin:0">A published dataset has 12 adults squatting with
-      motion capture, force plates and muscle-activity sensors. The pass/fail rules get written down <b>before</b> we compare.</p></div>
-    <div class="panel next"><h3>Let the model squat by itself</h3><p style="margin:0">Add muscle dynamics and a feedback
+    <div class="panel next"><span class="tag">Proposed, not started</span><h3>Compare with real squats</h3><p style="margin:0">A <a href="https://doi.org/10.1038/s41597-023-02840-6" target="_blank" rel="noopener">published dataset</a> has 12 adults doing squats with a 25 lb weight,
+      recorded with motion capture, force plates and muscle-activity sensors. The pass/fail rules would be written down <b>before</b> any comparison.</p></div>
+    <div class="panel next"><span class="tag">Proposed</span><h3>Let the model squat by itself</h3><p style="margin:0">Add muscle dynamics and a feedback
       controller, so the model performs the squat itself. This is where control theory (the math behind cruise control and autopilots) comes in.</p></div>
-    <div class="panel next"><h3>3D, more motions, then the clinic</h3><p style="margin:0">One body model running many
+    <div class="panel next"><span class="tag">Later</span><h3>3D, more motions, then the clinic</h3><p style="margin:0">One body model running many
       motions, then in 3D. Later, physical therapy uses: model a weak or injured muscle and see how the body compensates.</p></div>
   </div>
   <div class="callout" style="margin-top:22px;font-size:20px"><b>Want to do this?</b> It takes calculus and physics
@@ -300,7 +303,7 @@ function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); f
 const T = DATA.t, N = T.length, BODIES = DATA.bodies;
 const GROUP = Object.fromEntries(DATA.groups.flatMap(([g, ms]) => ms.map(m => [m, g])));
 const SETS = [["14", "14"], ["16", "16"], ["43", "All 43"]];
-const BODY_LABEL = {female: "Female", male: "Male", gait2392: "OpenSim model"};
+const BODY_LABEL = {female: "Female", male: "Male", gait2392: "Gait2392"};
 let body = "male", set = "43", i = 0, selected = "glut_max2_r", last = null;
 let playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 const run = () => DATA.sets[set][body];
@@ -317,10 +320,10 @@ const R = DATA.records, G = DATA.growth, P = DATA.predictions;
 const nReviews = R.reviews.reduce((n, s) => n + s.items.length, 0);
 $("stats").innerHTML = [
   [DATA.anatomy.total, "muscles in the knowledge map (both legs)", "blue"],
-  [Object.keys(DATA.sets["43"].male.act).length, "muscles pulling in the simulation", "hot"],
-  [G.code_files_changed, `code files changed to add the last ${G.added_d5} muscles`, "ok"],
+  [Object.keys(DATA.sets["43"].male.act).length, "modeled muscle units on one leg in the simulation", "hot"],
+  [G.code_files_changed, `simulation code files changed to add the last ${G.added_d5} muscle units`, "ok"],
   [`${P.filter(p => p.outcome === "supported").length} / ${P.length}`, "predictions, written down beforehand, that held up", "ok"],
-  [nReviews, "AI reviews of the squat model, all on the record", ""],
+  [nReviews, "ChatGPT reviews of the squat work through Stage D5, all on the record", ""],
 ].map(([b, s, c]) => `<div class="stat ${c}"><b>${b}</b><span>${s}</span></div>`).join("");
 
 // ---------------------------------------------------------------- controls
@@ -329,8 +332,8 @@ function segControl(id, items, current, onPick) {
   items.forEach(([v, label]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.setAttribute("aria-pressed", v === current);
     b.onclick = () => { [...box.children].forEach(x => x.setAttribute("aria-pressed", x === b)); onPick(v); }; box.appendChild(b); });
 }
-segControl("bodies", BODIES.map(b => [b, BODY_LABEL[b]]), body, v => { body = v; frame(); drawCard(); });
-segControl("sets", SETS, set, v => { set = v; if (!(selected in run().act)) selected = "vas_lat_r"; frame(); drawCard(); });
+segControl("bodies", BODIES.map(b => [b, BODY_LABEL[b]]), body, v => { body = v; select(selected); });
+segControl("sets", SETS, set, v => { set = v; select(selected in run().act ? selected : "vas_lat_r"); });
 const playBtn = $("play");
 const syncPlay = () => { playBtn.textContent = playing ? "Pause" : "Play"; };
 playBtn.onclick = () => { playing = !playing; syncPlay(); }; syncPlay();
@@ -355,11 +358,11 @@ function drawFigure() {
     const pts = g.paths[i][g.order.indexOf(m)].map(([x, y]) => px(x, y).join(",")).join(" "), a = r.act[m][i];
     if (m === selected) el("polyline", {points: pts, fill: "none", stroke: css("--accent"), "stroke-width": 10 + 4 * a, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.3}, fig);
     const line = el("polyline", {points: pts, fill: "none", stroke: heat(a), "stroke-width": 2.2 + 4 * a, "stroke-linecap": "round", "stroke-linejoin": "round", style: "cursor:pointer"}, fig);
-    el("title", {}, line).textContent = `${DATA.names[m]}: ${Math.round(100 * a)}% effort`;
+    el("title", {}, line).textContent = `${DATA.names[m]}: ${Math.round(100 * a)}% activation`;
     line.addEventListener("click", () => select(m));
   }
   JOINTS.forEach(([j], n) => { const at = [ank, k, h][n]; el("circle", {cx: at[0], cy: at[1], r: 6, fill: css("--" + j), stroke: css("--surface"), "stroke-width": 2}, fig); });
-  el("text", {x: 12, y: 22, "font-size": 13, fill: css("--muted"), "font-family": css("--font-body")}, fig).textContent = `${BODY_LABEL[body]} body · ${r.mass.toFixed(1)} kg · ${r.stature.toFixed(2)} m · ${Object.keys(r.act).length} muscles`;
+  el("text", {x: 12, y: 22, "font-size": 13, fill: css("--muted"), "font-family": css("--font-body")}, fig).textContent = `${BODY_LABEL[body]} body · ${r.mass.toFixed(1)} kg · ${r.stature.toFixed(2)} m · ${Object.keys(r.act).length} muscle units`;
 }
 function drawJoints() {
   const r = run();
@@ -376,14 +379,15 @@ function drawBars() {
 function select(m) { selected = m; frame(); drawCard(); drawEntry(); }
 function drawCard() {
   const c = DATA.muscles[selected], r = run(), inSet = selected in r.act;
-  const lumped = c.muscles.length > 1 ? `<p class="small" style="margin:6px 0 0">One simulated muscle standing in for ${c.muscles.length} real ones: ${c.muscles.map(esc).join(" and ")}.</p>` : "";
+  const lumped = c.muscles.length > 1 ? `<p class="small" style="margin:6px 0 0">One modeled unit standing in for ${c.muscles.length} real muscles: ${c.muscles.map(esc).join(" and ")}.</p>` : "";
+  const notes = c.model_notes.length ? `<p class="callout" style="margin:12px 0 0;font-size:15px"><b>In the model:</b> ${c.model_notes.map(n => `this unit's path produces ${esc(n.drives)} at the ${esc(n.joint)} (${n.kind === "model and source disagree" ? "the model and the anatomy source disagree" : "a side effect of the flat, 2D model"}; ${n.knees.length > 1 ? "both knee types" : esc(n.knees[0]) + " knee only"})`).join("; ")}. A declared difference, confirmed against OpenSim.</p>` : "";
   $("card").innerHTML = `<span class="tag hot">${esc(c.everyday)}</span><h3 style="font-size:26px;margin:6px 0 0">${esc(DATA.names[selected])}</h3>${lumped}
-    <dl><dt>What it does</dt><dd>${c.does.map(esc).join(", ") || "—"}</dd>
+    <dl><dt>Anatomy says</dt><dd>${c.does.map(esc).join(", ") || "—"}</dd>
     <dt>Crosses</dt><dd>${c.crosses.map(esc).join(", ")}</dd>
     <dt>Nerve</dt><dd>${c.nerves.map(esc).join(", ") || "—"}</dd>
-    <dt>Effort now</dt><dd id="card-effort">${inSet ? Math.round(100 * r.act[selected][i]) + "%" : "not in this muscle set"}</dd>
+    <dt>Activation</dt><dd id="card-effort">${inSet ? Math.round(100 * r.act[selected][i]) + "%" : "not in this muscle set"}</dd>
     <dt>Fact source</dt><dd>${c.sources.map(s => s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>` : esc(s.title)).join("<br>")}</dd></dl>
-    <p class="small" style="margin:10px 0 0">“Extension” means straightening a joint; “flexion” means bending it.</p>`;
+    ${notes}<p class="small" style="margin:10px 0 0">“Anatomy says” is from the knowledge map. “Extension” means straightening a joint; “flexion” means bending it.</p>`;
 }
 function frame() { drawFigure(); drawJoints(); drawBars(); const e = $("card-effort"); if (e) { const r = run(); e.textContent = selected in r.act ? Math.round(100 * r.act[selected][i]) + "%" : "not in this muscle set"; } }
 function tick(ts) {
@@ -401,12 +405,12 @@ function reveal(pick) {
   [...$("quiz").children].forEach(b => { b.classList.toggle("right", b.dataset.g === ans); b.classList.toggle("wrong", b.dataset.g === pick && pick !== ans); });
   const order = Object.keys(peaks).filter(g => peaks[g] > 0).sort((a, b) => peaks[b] - peaks[a]);
   $("reveal").innerHTML = `<div class="grid2"><div class="panel"><h3>${pick === ans ? "You got it!" : "Not quite."} It's the ${esc(DATA.everyday[ans].toLowerCase())}.</h3>
-    <p style="margin:0 0 12px">At the deepest point (${T[B].toFixed(1)} s, knee bent ${fmt(DATA.sets["43"].male.q.knee[B])}°), the quads are at full effort: they're what stop
-    you from sinking. Highest effort in each group, male body, all 43 muscles:</p><div class="bars">${order.map(g => { const a = peaks[g];
+    <p style="margin:0 0 12px">At the bottom of this modeled squat (${T[B].toFixed(1)} s, knee bent ${fmt(DATA.sets["43"].male.q.knee[B])}°), ${Q.by_body.male.full.length === 3 ? "the three vasti muscles" : Q.by_body.male.full.map(m => DATA.names[m]).join(" and ")} in the quadriceps
+    reached 100% activation as the model worked out how to supply the required knee torque. Highest activation in each group at that moment, male body, all 43 units:</p><div class="bars">${order.map(g => { const a = peaks[g];
       return `<div class="bar" style="cursor:default"><div class="track"><div class="fill" style="width:${(100 * a).toFixed(1)}%;background:${heat(a)}"></div><span class="name">${esc(DATA.everyday[g])}</span></div><span class="pct">${Math.round(100 * a)}%</span></div>`; }).join("")}</div></div>
     <div class="panel"><h3>Scientists predict first, too</h3><p style="margin:0 0 6px">Before each run we wrote down what we expected, so we couldn't
       quietly change the goal after seeing the answer. Results get reported either way.</p>
-      ${P.map(p => `<div class="pred"><span class="small">${esc(p.stage)}</span><span>${esc(p.text)}</span><span class="chip ${p.outcome === "supported" ? "ok" : "no"}">${p.outcome === "supported" ? "Held up" : "Did not hold"}</span></div>`).join("")}</div></div>`;
+      ${P.map(p => `<div class="pred"><span class="small">${esc(p.stage)}</span><span>${esc(p.text)}<br><span class="small">Recorded: ${esc(p.result)}</span></span><span class="chip ${p.outcome === "supported" ? "ok" : "no"}">${p.outcome === "supported" ? "Held up" : "Did not hold"}</span></div>`).join("")}</div></div>`;
 }
 
 // ---------------------------------------------------------------- 3 map
@@ -418,23 +422,25 @@ $("pipe").innerHTML = [
 ].map(([n, t, d]) => `<div class="step"><div class="num">${n}</div><h3 style="margin-top:6px">${t}</h3><p style="margin:0;font-size:16px">${d}</p></div>`).join("");
 function drawEntry() {
   const c = DATA.muscles[selected];
-  $("entry-title").textContent = `${DATA.names[selected]}, as the map stores it`;
-  $("entry-note").textContent = "This is the actual entry the builder reads. Click a different muscle in the figure above to change it." +
-    (c.entry_has_additions ? " (Its knee links were added in the Stage D4 repair and are shown merged.)" : "");
+  const ent = c.entry_entity.replace(/^Right /, "");
+  $("entry-title").textContent = `${ent}, as the map stores it`;
+  $("entry-note").textContent = "An excerpt of the entry the builder reads (for the selected muscle " + DATA.names[selected] + "). Click a different muscle in the figure above to change it." +
+    (c.muscles.length > 1 ? ` This modeled unit stands for ${c.muscles.length} muscles; the entry shown is ${ent}'s.` : "") +
+    (c.entry_has_additions ? " Its knee links were added in the Stage D4 repair and are shown merged." : "");
   $("entry").textContent = c.entry;
 }
 $("growth").innerHTML = `<b>14</b><span>→</span><b>${14 + G.added_d4}</b><span>→</span><b style="color:var(--hot)">${14 + G.added_d4 + G.added_d5}</b><span>muscles</span>`;
 $("growth-note").innerHTML = `Stage D4 added the iliopsoas (${G.added_d4} muscles), Stage D5 added ${G.added_d5} more. Files of simulation code changed in D5's data-only steps:
-  <b style="color:var(--ok)">${G.code_files_changed}</b>. Try the <a href="#meet">14 / 16 / All 43</a> switch above and watch the gluteus maximus relax.`;
+  <b style="color:var(--ok)">${G.code_files_changed}</b>. Try the <a href="#meet">14 / 16 / All 43</a> switch above with the male body and watch the gluteus maximus activation drop.`;
 
 // ---------------------------------------------------------------- 4 mystery
 const K = DATA.knee;
 $("clues").innerHTML = [
-  ["Clue", `With 14 muscles, the male body came up short at the bottom of the squat by ${K.male.hinge14.peak.toFixed(1)} N·m.`],
-  ["Hypothesis", "The model's knee was a simple hinge. Real knees roll and slide. Maybe that's it?"],
-  ["Experiment", "Swap in a knee that rolls and slides (from OpenSim's Gait2392 model). Change nothing else."],
-  ["Result", `The shortfall went to <b>${K.male.moving14.peak.toFixed(0)}</b> for all three bodies. Hypothesis supported. The other AI also tested the explanation on its own in OpenSim.`],
-  ["Twist", `Later, with all 43 muscles on the hinge knee, it shrank to ${K.male.hinge43.peak.toFixed(1)} N·m, but not to zero. The knee still matters.`],
+  ["Clue", `With 14 muscle units on a fixed hinge knee, the male and Gait2392 models came up short near the bottom of the squat (${K.male.hinge14.peak.toFixed(1)} and ${K.gait2392.hinge14.peak.toFixed(1)} N·m). The female model didn't.`],
+  ["Hypothesis", "Real knees roll and slide, so the joint's centre shifts as it bends. Could letting the knee's centre shift close the gap in our model?"],
+  ["Experiment", "We used OpenSim's moving-centre knee and recalculated how much torque the squat needed and how much leverage the muscles had. Same squat motion, same 14 muscle units."],
+  ["Result", `The male and Gait2392 gaps dropped to <b>${K.male.moving14.peak.toFixed(0)}</b>; the female model stayed at 0. Hypothesis supported.`],
+  ["Twist", `Later, with all 43 units on the hinge knee, the gaps shrank to ${K.male.hinge43.peak.toFixed(1)} and ${K.gait2392.hinge43.peak.toFixed(1)} N·m, but not to zero. The knee still matters.`],
 ].map(([k, t]) => `<div class="clue"><div class="k">${k}</div>${t}</div>`).join("");
 let kbody = "male";
 segControl("knee-bodies", BODIES.map(b => [b, BODY_LABEL[b]]), kbody, v => { kbody = v; drawKnee(); });
@@ -451,12 +457,12 @@ function drawKnee() {
   line(k.hinge14.y, css("--hot"), 3.5); line(k.moving14.y, css("--ok"), 3.5, "8 5");
   const hx = x(k.hinge43.time), hy = y(k.hinge43.peak);
   el("circle", {cx: hx, cy: hy, r: 6, fill: css("--warm"), stroke: css("--surface"), "stroke-width": 2}, svg);
-    $("knee-legend").innerHTML = [["--hot", "solid", `Hinge knee, 14 muscles: peak ${k.hinge14.peak.toFixed(1)} N·m`],
-    ["--ok", "dashed", `Rolling-and-sliding knee, 14 muscles: peak ${k.moving14.peak.toFixed(1)} N·m`],
-    ["--warm", "dot", `Hinge knee, all 43 muscles: peak ${k.hinge43.peak.toFixed(1)} N·m`]].map(([c, kind, t]) =>
+    $("knee-legend").innerHTML = [["--hot", "solid", `Hinge knee, 14 units: peak ${k.hinge14.peak.toFixed(1)} N·m`],
+    ["--ok", "dashed", `Moving-centre knee, 14 units: peak ${k.moving14.peak.toFixed(1)} N·m`],
+    ["--warm", "dot", `Hinge knee, all 43 units: peak ${k.hinge43.peak.toFixed(1)} N·m`]].map(([c, kind, t]) =>
     `<span style="display:inline-flex;align-items:center;gap:8px;margin-right:16px;font-size:14.5px;font-weight:700"><span style="display:inline-block;${kind === "dot" ? `width:12px;height:12px;border-radius:50%;background:var(${c})` : `width:26px;border-top:4px ${kind} var(${c})`}"></span>${t}</span>`).join("");
   $("knee-note").textContent = kbody === "female" ? "The female body never fell short, even on the hinge knee: a smaller body needs less torque." :
-    "Hinge: official Stage D2 run. Rolling knee: official Stage D3 run. 43 muscles: Stage D5 (peak value only).";
+    "Hinge: official Stage D2 run. Moving-centre knee: official Stage D3 run. 43 units: Stage D5 (peak value only). The male peak is at 1.52 s, just after the bottom.";
 }
 function drawKneeDiagram() {
   const s = $("knee-diagram"), bone = css("--bone"), ink = css("--ink-2"), hot = css("--hot");
@@ -495,7 +501,8 @@ function drawKneeDiagram() {
   arrow("M 184 262 Q 128 240 112 184", "accept, or fix it", 92, 238);
 })();
 const counts = R.reviews.flatMap(s => s.items).reduce((c, x) => (c[x.verdict] = (c[x.verdict] || 0) + 1, c), {});
-$("ladder-note").innerHTML = `Each box is one review by ChatGPT of Claude's work, read from the project's records. <b style="color:var(--amend)">AMEND</b> = “fix this first” (${counts.AMEND || 0} times);
+$("ladder-title").textContent = `${nReviews} ChatGPT reviews of Phase D work, through the Stage D5 build`;
+$("ladder-note").innerHTML = `A selection of the review records: each box is one review by ChatGPT of Claude's work, with its verdict read from the record (click to open it). <b style="color:var(--amend)">AMEND</b> = “fix this first” (${counts.AMEND || 0} times);
   <b style="color:var(--ok)">AGREE</b> = “good to go” (${counts.AGREE || 0} times).`;
 const REPO = "https://github.com/Corb1nW/Independent-Study/blob/" + R.commit + "/docs/reviews/";
 $("ladder").innerHTML = R.reviews.map(s => `<div class="lad"><b>${esc(s.stage)}</b><div class="cells">${s.items.map(x => `<a class="cell ${x.verdict}" href="${REPO}${encodeURIComponent(x.file)}" target="_blank" rel="noopener" title="${esc(x.file)}">${x.verdict}</a>`).join("")}</div></div>`).join("");
@@ -503,17 +510,17 @@ $("catches").innerHTML = R.catches.map(c => `<div class="panel catch"><span clas
   <a class="small" href="https://github.com/Corb1nW/Independent-Study/blob/${R.commit}/${esc(c.record)}" target="_blank" rel="noopener">Read the review record</a></div>`).join("");
 const C = DATA.checks;
 $("verify").innerHTML = [
-  [`${sci(C.opensim_length_m)} m`, "Largest difference between our muscle lengths and OpenSim's (OpenSim is the standard tool in this field). That's the computer's own rounding error, far smaller than an atom."],
-  [`${sci(C.two_methods_N_m)} N·m`, "Largest difference between two separate ways of applying Newton's laws to the same model (the Newton–Euler method and Kane's method). Again, rounding level."],
-  ["Byte for byte", "The other AI re-ran the official results on its own and got identical files. Every run records the exact code version and a fingerprint of every input."],
+  [`${sci(C.opensim_length_m)} m`, "Largest difference between our muscle-path lengths and OpenSim's for the same model geometry. That's the size of the computer's rounding error. It checks the calculation, not the anatomy."],
+  [`${sci(C.two_methods_N_m)} N·m`, "Largest difference between two formulations of Newton's laws for the same model (the Newton–Euler method and Kane's method). Again, rounding level."],
+  ["Byte for byte", "ChatGPT re-ran the official Stage D5 run (commit 4c0e320) on its own and got an identical results file. Every run records the exact code version and a fingerprint of every input."],
 ].map(([b, t]) => `<div class="panel verify"><b>${b}</b><p style="margin:8px 0 0;font-size:16px">${t}</p></div>`).join("");
 $("timeline").innerHTML = R.stages.map(s => `<div class="tl"><span>${s.date.slice(5).replace("-", "/")}</span><b>${esc(s.stage)}</b>${esc(s.what)}</div>`).join("");
 
 // ---------------------------------------------------------------- limits + provenance
 $("validity").innerHTML = `<b>In the project's own words:</b> this is a “${esc(DATA.validity.kind)}”. Physiological validity: ${esc(DATA.validity.physiological_validity)}; clinical validity: ${esc(DATA.validity.clinical_validity)}.`;
 $("prov").innerHTML = `<p><b>Where every number on this page comes from.</b> Simulation values are read from the project's archived official run files, each checked by its SHA-256 fingerprint:
-  ${Object.values(DATA.manifests).map(m => `<code>${esc(m.path)}</code>`).join(", ")}. Muscle facts come from the knowledge-map files those runs read. Review verdicts, the ${R.decisions} recorded decisions,
-  ${R.review_records} review records and ${R.pull_requests} pull requests are counted from the repository at <code>${R.commit.slice(0, 7)}</code>. Automated tests: ${esc(R.tests)}.</p>
+  ${Object.values(DATA.manifests).map(m => `<code>${esc(m.path)}</code>`).join(", ")}. Muscle facts come from the knowledge-map files those runs read. Review verdicts, the ${R.decisions} entries (D-001 to D-${String(R.decisions).padStart(3, "0")}) in the decision log,
+  the ${R.review_records} review record files and the ${R.merged_pull_requests} merged pull requests (through PR #${R.last_merged_pull_request}) are read from the repository at <code>${R.commit.slice(0, 7)}</code>. Automated tests: ${esc(R.tests)}.</p>
   <p>The squat motion is designed, not measured; nothing here has been compared with measured human data. Presentation only: this page changes no model, data or result.
   Repository: <a href="https://github.com/Corb1nW/Independent-Study">github.com/Corb1nW/Independent-Study</a>.</p>`;
 

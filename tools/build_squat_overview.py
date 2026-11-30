@@ -50,13 +50,16 @@ QUIZ = ["Hip extensors", "Hamstrings", "Quadriceps", "Calf and deep posterior"]
 
 # The pre-stated predictions, in plain words; the outcome of each is read from its official file.
 PREDICTIONS = [
-    ("KNEE", "Stage D3", "The muscles fell short only because the model's knee was a simple hinge. Give it a real, "
-     "rolling-and-sliding knee and the shortfall should disappear."),
-    ("H1", "Stage D4", "Adding the iliopsoas (a deep hip-flexor muscle) should stop the calf and shin muscles from "
-     "pulling against each other near standing."),
-    ("H2", "Stage D5", "With all 43 leg muscles, every body can still do the squat."),
-    ("H3", "Stage D5", "With more hip muscles to share the work, the gluteus maximus should stop maxing out."),
-    ("H4", "Stage D5", "Even on the simple hinge knee, the shortfall should shrink. Whether it reaches zero gets "
+    ("KNEE", "Stage D3", "The male and Gait2392 models fell short on a fixed hinge knee. Let the knee's centre shift as it "
+     "bends (OpenSim's moving-centre knee), keep the same squat and 14 muscle units, and their shortfall should drop to "
+     "zero."),
+    ("H1", "Stage D4", "Adding the iliopsoas (a deep hip flexor) should remove the calf-shin co-activation near standing: "
+     "the smaller of the two groups' peak activations should fall to 1% or less."),
+    ("H2", "Stage D5", "With all 43 muscle units and the moving-centre knee, all three body models should still have "
+     "zero shortfall over the squat."),
+    ("H3", "Stage D5", "For the male and Gait2392 models, the middle and lower gluteus maximus should drop below 100% "
+     "activation once the other hip muscles are available."),
+    ("H4", "Stage D5", "On the hinge knee, the male and Gait2392 shortfalls should shrink. Whether they reach zero gets "
      "reported either way."),
 ]
 
@@ -96,27 +99,29 @@ REVIEW_LOG = [
 # Things one model caught in the other's work (presentation text; each cites its record).
 CATCHES = [
     ("An explanation that went too far", "D5-B01",
-     "Claude wrote that none of the muscles added in D5 helps straighten the knee. ChatGPT re-ran everything and "
-     "pointed out that Gait2392's tensor fasciae latae does. The explanation was corrected before the stage was "
-     "accepted.", "docs/reviews/2026-11-18_ChatGPT_D5_Build_Review_629c6b4.md"),
+     "Claude wrote that none of the muscle units added in D5 helps straighten the knee. ChatGPT reproduced the D5 run "
+     "and checked the knee torque contributions: the Gait2392 tensor fasciae latae path in this model contributes knee "
+     "extension. The explanation was corrected before the stage was accepted.",
+     "docs/reviews/2026-11-18_ChatGPT_D5_Build_Review_629c6b4.md"),
     ("A second opinion from a different tool", "D2 review",
-     "Claude's explanation for the muscle shortfall was the simplified knee. ChatGPT tested that explanation "
-     "independently in OpenSim: with the knee's sliding restored, the shortfall was zero at all 301 time points.",
+     "Claude traced the muscle shortfall to the hinge knee. ChatGPT checked that idea in OpenSim: restoring the knee's "
+     "shifting centre in the Gait2392 model, with the hinge-knee torque demand held fixed, left no shortfall at any of "
+     "the 301 time points. Stage D3 then recalculated the torques as well, for all three bodies.",
      "docs/reviews/2026-11-10_ChatGPT_D2_Build_Review_b9e96ed.md"),
     ("A counterexample that sharpened a test", "D061 review",
      "Claude planned to check that a muscle crosses a joint only if it pulls on it. ChatGPT built a geometric "
      "counterexample: a muscle path can cross a joint right through its centre and pull with zero leverage. The "
      "check was split into two: does it cross, and does it pull.", "docs/reviews/2026-11-11_ChatGPT_D061_Scope_57bfeaa.md"),
-    ("An invisible bug on Windows", "D3-B04",
-     "On a Windows-style checkout, a file's line endings changed, so its fingerprint changed and the results could "
-     "not be reproduced. ChatGPT found it; one configuration line fixed it.",
-     "docs/reviews/2026-11-11_ChatGPT_D3_Amendment2_ReReview_9805d41.md"),
+    ("A fingerprint check that refused Windows", "D3-B04",
+     "On a Windows-style checkout, a file's line endings changed, so its fingerprint no longer matched and the "
+     "verification check refused to run. ChatGPT found it; one configuration line fixed it, and the rerun gave the "
+     "same outputs and statuses.", "docs/reviews/2026-11-11_ChatGPT_D3_Amendment2_ReReview_9805d41.md"),
     ("A frozen animation", "DEMO-B01",
      "On 120 Hz and 144 Hz screens the first demo page never moved past 0.00 s. ChatGPT reproduced it in a test "
      "harness, and the playback code was fixed.", "docs/reviews/2026-11-11_ChatGPT_Squat_Demo_Review_aee9751.md"),
     ("Roles swap too", "Phase B",
-     "In Phase B, ChatGPT built a hip model and Claude reviewed it: two rounds of AMEND before AGREE. Each model "
-     "checks the other.", "docs/reviews/2026-10-21_Claude_Review_Phase_B_Build_bf92dfd.md"),
+     "In Phase B, ChatGPT built a hip model and Claude reviewed three versions of it: AMEND, AMEND, then AGREE. The "
+     "final review links the two before it.", "docs/reviews/2026-10-21_Claude_ReReview_Phase_B_Build_354984c.md"),
 ]
 
 # Stage dates are the merge dates of these commits on main (read from Git).
@@ -244,7 +249,9 @@ def quiz(sets, i_bottom):
     out = {}
     for body, x in sets["43"].items():
         peaks = {g: max(x["act"][m][i_bottom] for m in ms) for g, ms in d5page.GROUPS}
-        out[body] = {"answer": max(peaks, key=peaks.get), "peaks": {g: round(v, 3) for g, v in peaks.items()}}
+        answer = max(peaks, key=peaks.get)
+        full = [m for m in dict(d5page.GROUPS)[answer] if x["act"][m][i_bottom] >= 0.9995]
+        out[body] = {"answer": answer, "peaks": {g: round(v, 3) for g, v in peaks.items()}, "full": full}
     return out
 
 
@@ -278,6 +285,10 @@ def muscles(d5, growth):
             "nerves": sorted({n for m in c["muscles"] for n in m["nerves"]}),
             "sources": list({e["id"]: {"title": e["title"], "url": e["url"]}
                              for m in c["muscles"] for e in m["evidence"]}.values()),
+            "entry_entity": raw[first]["name"],
+            "model_notes": [{"joint": short_joint(d["coordinate"].replace(" Flexion/Extension", "")),
+                             "drives": d["drives"], "kind": d["kind"], "knees": [v.replace("_knee", "") for v in d["variants"]]}
+                            for d in c["deviations"]],
             "entry": yaml.safe_dump({first: entry}, sort_keys=False, allow_unicode=True, width=88).strip(),
             "entry_has_additions": first in added,
         }
@@ -294,10 +305,26 @@ def predictions(report, growth, assembled):
     hyp = {h["id"]: h for h in report["hypotheses"]}
     hyp["H1"] = growth["hypotheses"][0]
     knee_ok = all(max(moving(assembled, b)["series"]["t_star_N_m"]) == 0 for b in d5page.LABELS)
+    peak = lambda run: round(run["reserve_summary"]["t_star_max_N_m"], 1)   # noqa: E731
+    h1 = hyp["H1"]["values"]
+    h3 = hyp["H3"]["values"]
+    h4 = hyp["H4"]["values_N_m"]
+    result = {
+        "KNEE": "Male {} → {}, Gait2392 {} → {} N·m; female stayed at 0".format(
+            peak(fixed(assembled, "male")), peak(moving(assembled, "male")),
+            peak(fixed(assembled, "gait2392")), peak(moving(assembled, "gait2392"))),
+        "H1": "Smaller group peak: " + ", ".join(f"{d5page.LABELS[b]} {v['comparison']:.2f} → {v['this_run']:.2f}"
+                                                 for b, v in sorted(h1.items())),
+        "H2": "Largest shortfall: " + ", ".join(f"{d5page.LABELS[b]} {v:g} N·m" for b, v in sorted(hyp["H2"]["values_N_m"].items())),
+        "H3": "Peak activation: " + ", ".join(
+            f"{d5page.LABELS[b]} {max(x['d4']['peak'] for x in v.values()) * 100:.0f}% → {max(x['d5']['peak'] for x in v.values()) * 100:.0f}%"
+            for b, v in sorted(h3.items())),
+        "H4": ", ".join(f"{d5page.LABELS[b]} {v['d4']:.1f} → {v['d5']:.1f} N·m" for b, v in sorted(h4.items())) + "; not zero",
+    }
     out = []
     for i, stage, text in PREDICTIONS:
         outcome = ("supported" if knee_ok else "not supported") if i == "KNEE" else hyp[i]["outcome"]
-        out.append({"id": i, "stage": stage, "text": text, "outcome": outcome})
+        out.append({"id": i, "stage": stage, "text": text, "outcome": outcome, "result": result[i]})
     return out
 
 
@@ -310,17 +337,27 @@ def records():
         at_records(c[3])   # each cited record exists at RECORDS_COMMIT
     decisions = at_records("docs/DECISIONS.md")
     log = _git_bytes("log", RECORDS_COMMIT, "--format=%s").decode("utf-8")
-    prs = max(int(n) for n in re.findall(r"Merge pull request #(\d+)", log))
+    merged = {int(n) for n in re.findall(r"Merge pull request #(\d+)", log)}
     stages = [{"stage": s, "what": w, "commit": c,
                "date": _git_bytes("show", "-s", "--format=%cs", c).decode().strip()} for c, s, w in STAGES]
-    review_files = _git_bytes("ls-tree", "--name-only", f"{RECORDS_COMMIT}:docs/reviews").decode().split()
+    tree = _git_bytes("ls-tree", f"{RECORDS_COMMIT}:docs/reviews").decode().splitlines()
+    review_files = [x for x in tree if x.split()[1] == "blob"]
     return {
         "reviews": reviews,
         "catches": [{"title": t, "tag": g, "text": x, "record": p} for t, g, x, p in CATCHES],
-        "decisions": len(set(re.findall(r"^#{2,4} (D-\d{3})\b", decisions, flags=re.M))),
-        "pull_requests": prs, "review_records": len(review_files), "stages": stages, "tests": TESTS,
+        "decisions": decision_count(decisions),
+        "merged_pull_requests": len(merged), "last_merged_pull_request": max(merged), "review_records": len(review_files), "stages": stages, "tests": TESTS,
         "commit": RECORDS_COMMIT,
     }
+
+
+def decision_count(text):
+    """Number of decision entries, which must run D-001 to D-NNN without gaps (several headings per entry are fine:
+    status and amendment headings repeat an ID)."""
+    ids = sorted({int(x) for x in re.findall(r"^#{2,4} D-(\d{3})\b", text, flags=re.M)})
+    if ids != list(range(1, len(ids) + 1)):
+        raise SystemExit("decision IDs are not D-001 to D-NNN without gaps")
+    return len(ids)
 
 
 def checks(d5):
