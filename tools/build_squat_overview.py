@@ -1,0 +1,378 @@
+"""Build the general-audience overview page: SQUAT_OVERVIEW.html, one self-contained file at the repository root.
+
+    python -m tools.build_squat_overview
+    python -m tools.build_squat_overview --output SQUAT_OVERVIEW.html
+
+A presentation of the project so far (through Stage D5) for a general audience, first for high-school seniors at a
+math and science day (Corbin, Q87). It tells the story in plain language: the squat with its muscles, a predict-then-
+reveal question, how the ontology builds the model, the fixed-knee shortfall and its explanation, how two AI models
+and a human worked together, the limits, and what comes next.
+
+Presentation only. It changes no model, data or result, and it reads only archived official files and records pinned
+to a commit, so it rebuilds byte for byte on any later commit:
+- simulation series (joint angles, torques, activations, muscle drawings, reserve torque), checks and oracle
+  comparisons: from the official D4 assembled (14 muscles), D4 growth (16), D3 (body points for the figure) and D5
+  (43) manifests, each read exactly as archived through the Stage D4 and D5 page builders' loaders (path, archive
+  commit, SHA-256);
+- hypotheses H1 (D4 growth manifest) and H2-H4 (D5 report); the knee test's outcome from the D4 assembled manifest;
+- ontology content (muscle names, functions, crossings, nerves, evidence, the raw entry): from the module files the D5
+  run read, by the Git blob IDs its manifest records;
+- the review record (verdicts), decision count, pull-request count and stage dates: read from Git at RECORDS_COMMIT;
+- plain-language wording, display names and the curated story cards below: presentation text, each card citing its
+  record in docs/ (checked to exist at RECORDS_COMMIT).
+"""
+import argparse
+import hashlib
+import json
+import re
+from pathlib import Path
+
+import numpy as np
+import yaml
+
+from tools import build_squat_demo_d4 as d4page
+from tools import build_squat_demo_d5 as d5page
+from tools.build_squat_demo_d4 import _git_bytes, pinned_text, r, short
+
+ROOT = Path(__file__).resolve().parents[1]
+RECORDS_COMMIT = "ccdde2163a6423f4976b0ba08af16dedc62caab6"   # main after the Stage D5 closeout (PR #57)
+JOINTS = d5page.JOINT_LABEL
+KNEE = JOINTS["knee"]
+
+# Everyday names for the muscle groups of the Stage D5 page (presentation only).
+EVERYDAY = {
+    "Hip extensors": "Glutes (buttocks)", "Adductors": "Inner thigh", "Abductors and rotators (out of plane)":
+    "Side of the hip", "Hip flexors": "Front of the hip", "Hamstrings": "Back of the thigh",
+    "Quadriceps": "Front of the thigh (quads)", "Calf and deep posterior": "Calf", "Lateral leg": "Outside of the shin",
+    "Shin": "Front of the shin",
+}
+QUIZ = ["Hip extensors", "Hamstrings", "Quadriceps", "Calf and deep posterior"]
+
+# The pre-stated predictions, in plain words; the outcome of each is read from its official file.
+PREDICTIONS = [
+    ("KNEE", "Stage D3", "The muscles fell short only because the model's knee was a simple hinge. Give it a real, "
+     "rolling-and-sliding knee and the shortfall should disappear."),
+    ("H1", "Stage D4", "Adding the iliopsoas (a deep hip-flexor muscle) should stop the calf and shin muscles from "
+     "pulling against each other near standing."),
+    ("H2", "Stage D5", "With all 43 leg muscles, every body can still do the squat."),
+    ("H3", "Stage D5", "With more hip muscles to share the work, the gluteus maximus should stop maxing out."),
+    ("H4", "Stage D5", "Even on the simple hinge knee, the shortfall should shrink. Whether it reaches zero gets "
+     "reported either way."),
+]
+
+# Reviews by ChatGPT of Phase D work, in order (verdicts are read from each file at RECORDS_COMMIT).
+REVIEW_LOG = [
+    ("D1 squat mechanics", ["2026-10-28_ChatGPT_D058_ReReview_787e5a6.md", "2026-10-28_ChatGPT_Phase_D1_0aa4651.md",
+                            "2026-10-28_ChatGPT_Phase_D1_ReReview_9988620.md",
+                            "2026-10-28_ChatGPT_Phase_D1_ReReview_3b86cc4.md",
+                            "2026-11-04_ChatGPT_D1_Execution_Addendum_3b86cc4.md",
+                            "2026-11-04_ChatGPT_D1_Records_Closeout_36603e0.md"]),
+    ("D2 first muscles", ["2026-11-04_ChatGPT_D2_Scope_a3efd33.md", "2026-11-10_ChatGPT_D2_Scope_ReReview_936c12c.md",
+                          "2026-11-10_ChatGPT_D2_Amendment2_ReReview_7358c2d.md",
+                          "2026-11-10_ChatGPT_D2_Build_Review_b9e96ed.md",
+                          "2026-11-10_ChatGPT_D2_Fixes_ReReview_9ed7b1f.md"]),
+    ("D3 moving knee", ["2026-11-10_ChatGPT_D3_Scope_adae723.md", "2026-11-11_ChatGPT_D3_Build_Review_b06400b.md",
+                        "2026-11-11_ChatGPT_D3_Amendment2_ReReview_9805d41.md",
+                        "2026-11-11_ChatGPT_D3_Amendment3_ReReview_abed074.md",
+                        "2026-11-11_ChatGPT_Squat_Demo_Review_aee9751.md",
+                        "2026-11-11_ChatGPT_Squat_Demo_ReReview_3e6104d.md"]),
+    ("D4 built from the ontology", ["2026-11-11_ChatGPT_D061_Scope_57bfeaa.md",
+                                    "2026-11-16_ChatGPT_D062_D061_Amendment1_ReReview_551efea.md",
+                                    "2026-11-16_ChatGPT_D062_Amendment1_ReReview_3dcbb72.md",
+                                    "2026-11-16_ChatGPT_D4_Build_Review_d1ef9f2.md",
+                                    "2026-11-16_ChatGPT_D4_Build_ReReview_3c1623b.md",
+                                    "2026-11-16_ChatGPT_D4_Amendment5_ReReview_0a503d1.md",
+                                    "2026-11-16_ChatGPT_D4_Amendment6_Review_a40e7fb.md",
+                                    "2026-11-17_ChatGPT_D4_Amendment6_ReReview_c8839e9.md",
+                                    "2026-11-17_ChatGPT_D4_Demo_Review_3bbd758.md",
+                                    "2026-11-17_ChatGPT_D4_Demo_ReReview_3216c83.md",
+                                    "2026-11-17_ChatGPT_D4_Demo_ReReview_8876776.md"]),
+    ("D5 all leg muscles", ["2026-11-17_ChatGPT_D063_Scope_Review_c3adca0.md",
+                            "2026-11-17_ChatGPT_D063_Amendment1_ReReview_9a8fc44.md",
+                            "2026-11-18_ChatGPT_D5_Build_Review_629c6b4.md",
+                            "2026-11-18_ChatGPT_D5_Amendment3_ReReview_5e99008.md"]),
+]
+
+# Things one model caught in the other's work (presentation text; each cites its record).
+CATCHES = [
+    ("An explanation that went too far", "D5-B01",
+     "Claude wrote that none of the muscles added in D5 helps straighten the knee. ChatGPT re-ran everything and "
+     "pointed out that Gait2392's tensor fasciae latae does. The explanation was corrected before the stage was "
+     "accepted.", "docs/reviews/2026-11-18_ChatGPT_D5_Build_Review_629c6b4.md"),
+    ("A second opinion from a different tool", "D2 review",
+     "Claude's explanation for the muscle shortfall was the simplified knee. ChatGPT tested that explanation "
+     "independently in OpenSim: with the knee's sliding restored, the shortfall was zero at all 301 time points.",
+     "docs/reviews/2026-11-10_ChatGPT_D2_Build_Review_b9e96ed.md"),
+    ("A counterexample that sharpened a test", "D061 review",
+     "Claude planned to check that a muscle crosses a joint only if it pulls on it. ChatGPT built a geometric "
+     "counterexample: a muscle path can cross a joint right through its centre and pull with zero leverage. The "
+     "check was split into two: does it cross, and does it pull.", "docs/reviews/2026-11-11_ChatGPT_D061_Scope_57bfeaa.md"),
+    ("An invisible bug on Windows", "D3-B04",
+     "On a Windows-style checkout, a file's line endings changed, so its fingerprint changed and the results could "
+     "not be reproduced. ChatGPT found it; one configuration line fixed it.",
+     "docs/reviews/2026-11-11_ChatGPT_D3_Amendment2_ReReview_9805d41.md"),
+    ("A frozen animation", "DEMO-B01",
+     "On 120 Hz and 144 Hz screens the first demo page never moved past 0.00 s. ChatGPT reproduced it in a test "
+     "harness, and the playback code was fixed.", "docs/reviews/2026-11-11_ChatGPT_Squat_Demo_Review_aee9751.md"),
+    ("Roles swap too", "Phase B",
+     "In Phase B, ChatGPT built a hip model and Claude reviewed it: two rounds of AMEND before AGREE. Each model "
+     "checks the other.", "docs/reviews/2026-10-21_Claude_Review_Phase_B_Build_bf92dfd.md"),
+]
+
+# Stage dates are the merge dates of these commits on main (read from Git).
+STAGES = [
+    ("29e256e", "Phase A", "Clean up and check the original data"),
+    ("29e10d0", "Phase B", "A single hip muscle moves a hip"),
+    ("fe705de", "Phase C", "Every number traceable to its source"),
+    ("3b6f6e6", "D1", "A squatting skeleton obeys Newton's laws"),
+    ("ef3df1e", "D2", "First 14 muscles"),
+    ("d5ebd72", "D3", "A knee that rolls and slides"),
+    ("b74d888", "D4", "Model built from the knowledge map"),
+    ("9cda335", "D5", "All 43 leg muscles"),
+]
+
+TESTS = ("506 passed, 1 skipped (Claude's run at the Stage D5 head, recorded in PROJECT_STATE.md); ChatGPT ran 505 "
+         "passed and 1 skipped at 629c6b4")
+
+
+# ------------------------------------------------------------------ inputs
+def load_official():
+    """(d5, report, assembled, growth, d3), each exactly as archived."""
+    d5 = json.loads(d5page.official_text("d5"))
+    report = json.loads(d5page.official_text("report"))
+    assembled, growth, d3 = d4page.load_official()
+    return d5, report, assembled, growth, d3
+
+
+def at_records(path):
+    return _git_bytes("show", f"{RECORDS_COMMIT}:{path}").decode("utf-8")
+
+
+VERDICT = re.compile(r"Verdict:?\**\s*\**\s*(AGREE|AMEND|DISAGREE)\b")
+
+
+def verdict_of(text):
+    m = VERDICT.search(text)
+    if not m:
+        raise SystemExit("a review record states no verdict")
+    return m.group(1)
+
+
+# ------------------------------------------------------------------ runs
+def moving(manifest, body):
+    return next(x for x in manifest["runs"] if x["body"] == body and x.get("variant", "moving_knee") == "moving_knee")
+
+
+def fixed(manifest, body):
+    return next(x for x in manifest["runs"] if x["body"] == body and x["variant"] == "fixed_knee")
+
+
+def muscle_sets(d5, assembled, growth, d3):
+    """Moving-knee runs with 14, 16 and 43 muscles. All three draw each muscle identically (checked here against D5's
+    stored drawings), so the page stores the drawings once, from D5, as the Stage D5 page does."""
+    order3 = [a["name"] for a in d3["runs"][0]["actuators"]]
+    t = d5["runs"][0]["series"]["t_s"]
+    sets = {}
+    for key, m in (("14", assembled), ("16", growth), ("43", d5)):
+        if m["runs"][0]["series"]["t_s"] != t:
+            raise SystemExit(f"the {key}-muscle run has a different time series")
+        sets[key] = d5page.runs_of(m, d3, order3)
+    for body in d5page.LABELS:
+        p43 = moving(d5, body)["series"]["muscle_path_xy_m"]
+        o43 = sets["43"][body]["order"]
+        for key, m in (("14", assembled), ("16", growth)):
+            pk = moving(m, body)["series"]["muscle_path_xy_m"]
+            for k, frame in enumerate(pk):
+                for j, name in enumerate(sets[key][body]["order"]):
+                    if frame[j] != p43[k][o43.index(name)]:
+                        raise SystemExit(f"{key}-muscle drawing of {name} ({body}, sample {k}) differs from D5's")
+    slim = {}
+    for key, runs in sets.items():
+        slim[key] = {}
+        for body, x in runs.items():
+            keep = {k: x[k] for k in ("label", "long", "mass", "stature", "q", "tau", "act")}
+            if key == "43":
+                keep.update(paths=x["paths"], order=x["order"], pts=x["pts"], foot=x["foot"])
+            slim[key][body] = keep
+    return slim, r(t, 3)
+
+
+D2 = ("results/phase_d/2026-11-10_d2_muscle_runs_7ac0f2d.json", "b9e96edb4a2e4a56e35679c8982152d5bc182315",
+      "d9e3034340f435ae606c913356e0dcbd8c0ff0f2f073e9e0466d49caf12b76ae")
+
+
+def official_d2():
+    """The official Stage D2 manifest (hinge knee, 14 muscles), exactly as archived."""
+    path, commit, digest = D2
+    working = ROOT / path
+    if working.exists():
+        data = working.read_bytes()
+        if hashlib.sha256(data).hexdigest() == digest:
+            return json.loads(data)
+    data = _git_bytes("show", f"{commit}:{path}")
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise SystemExit(f"{path} at {commit} does not match its recorded SHA-256")
+    return json.loads(data)
+
+
+def knee_story(d5, assembled, d2, d3):
+    """Reserve torque (torque the muscles could not supply) over the squat. Hinge knee, 14 muscles: the official D2
+    run; moving knee, 14 muscles: the official D3 run. D4's assembled model reproduces both (its A2 regression);
+    checked here through D4's stored peaks. Hinge knee, 43 muscles: D5 stores the peak only, so the page shows it as
+    one value."""
+    out = {}
+    for body in d5page.LABELS:
+        hinge = next(x for x in d2["runs"] if x["body"] == body)["series"]["t_star_N_m"]
+        move = next(x for x in d3["runs"] if x["body"] == body)["series"]["t_star_N_m"]
+        for series, run in ((hinge, fixed(assembled, body)), (move, moving(assembled, body))):
+            if round(max(series), 6) != round(run["reserve_summary"]["t_star_max_N_m"], 6):
+                raise SystemExit(f"D2/D3 reserve for {body} does not match the D4 assembled run")
+        s43 = fixed(d5, body)["reserve_summary"]
+        out[body] = {"hinge14": {"y": r(hinge, 3), "peak": round(max(hinge), 3)},
+                     "moving14": {"y": r(move, 3), "peak": round(max(move), 3)},
+                     "hinge43": {"peak": round(s43["t_star_max_N_m"], 3), "time": s43["t_star_max_time_s"]}}
+    return out
+
+
+def bottom_index(d5):
+    q = np.array(moving(d5, "male")["series"]["q_rad"][KNEE])
+    return int(np.argmax(np.abs(q)))
+
+
+def quiz(sets, i_bottom):
+    """The group with the highest activation at the bottom of the squat (43 muscles), per body."""
+    out = {}
+    for body, x in sets["43"].items():
+        peaks = {g: max(x["act"][m][i_bottom] for m in ms) for g, ms in d5page.GROUPS}
+        out[body] = {"answer": max(peaks, key=peaks.get), "peaks": {g: round(v, 3) for g, v in peaks.items()}}
+    return out
+
+
+# ------------------------------------------------------------------ ontology
+def muscles(d5, growth):
+    ents, srcs, _, additions = d5page.ontology(d5)
+    added = {}
+    for x in additions:
+        for k, v in x["add"].items():
+            added.setdefault(x["entity"], {}).setdefault(k, []).extend(v)
+    cons = d5page.consistency_view(d5, ents)
+    cards = d5page.muscle_cards(d5, ents, srcs, cons)
+    raw = {}
+    for k in d5page.MODULES:
+        raw.update(yaml.safe_load(pinned_text(d5["inputs"][k]))["entities"])
+    group_of = {m: g for g, ms in d5page.GROUPS for m in ms}
+    out = {}
+    for name, c in cards.items():
+        first = c["muscles"][0]["entity"]
+        entry = {k: raw[first][k] for k in ("class", "name", "side", "relationships", "mechanical_capabilities",
+                                             "evidence") if k in raw[first]}
+        if first in added:   # the D4 repair stores some links as relationship_additions; shown merged, and said so
+            entry["relationships"] = {k: list(v) for k, v in entry.get("relationships", {}).items()}
+            for k, v in added[first].items():
+                entry["relationships"][k] = entry["relationships"].get(k, []) + v
+        out[name] = {
+            "group": group_of[name], "everyday": EVERYDAY[group_of[name]],
+            "muscles": [m["name"].replace("Right ", "") for m in c["muscles"]],
+            "does": sorted({x for m in c["muscles"] for x in m["capabilities"]}),
+            "crosses": sorted({short_joint(j) for m in c["muscles"] for j in m["crosses"]}),
+            "nerves": sorted({n for m in c["muscles"] for n in m["nerves"]}),
+            "sources": list({e["id"]: {"title": e["title"], "url": e["url"]}
+                             for m in c["muscles"] for e in m["evidence"]}.values()),
+            "entry": yaml.safe_dump({first: entry}, sort_keys=False, allow_unicode=True, width=88).strip(),
+            "entry_has_additions": first in added,
+        }
+    anat = d5page.anatomy_view(d5, growth, ents)
+    return out, {"total": anat["total_muscles"], "before_d5": anat["before_muscles"]}
+
+
+def short_joint(name):
+    return name.replace("Right ", "").replace(" Joint", "").lower()
+
+
+# ------------------------------------------------------------------ records
+def predictions(report, growth, assembled):
+    hyp = {h["id"]: h for h in report["hypotheses"]}
+    hyp["H1"] = growth["hypotheses"][0]
+    knee_ok = all(max(moving(assembled, b)["series"]["t_star_N_m"]) == 0 for b in d5page.LABELS)
+    out = []
+    for i, stage, text in PREDICTIONS:
+        outcome = ("supported" if knee_ok else "not supported") if i == "KNEE" else hyp[i]["outcome"]
+        out.append({"id": i, "stage": stage, "text": text, "outcome": outcome})
+    return out
+
+
+def records():
+    reviews = []
+    for stage, files in REVIEW_LOG:
+        reviews.append({"stage": stage, "items": [{"file": f, "verdict": verdict_of(at_records(f"docs/reviews/{f}"))}
+                                                  for f in files]})
+    for c in CATCHES:
+        at_records(c[3])   # each cited record exists at RECORDS_COMMIT
+    decisions = at_records("docs/DECISIONS.md")
+    log = _git_bytes("log", RECORDS_COMMIT, "--format=%s").decode("utf-8")
+    prs = max(int(n) for n in re.findall(r"Merge pull request #(\d+)", log))
+    stages = [{"stage": s, "what": w, "commit": c,
+               "date": _git_bytes("show", "-s", "--format=%cs", c).decode().strip()} for c, s, w in STAGES]
+    review_files = _git_bytes("ls-tree", "--name-only", f"{RECORDS_COMMIT}:docs/reviews").decode().split()
+    return {
+        "reviews": reviews,
+        "catches": [{"title": t, "tag": g, "text": x, "record": p} for t, g, x, p in CATCHES],
+        "decisions": len(set(re.findall(r"^#{2,4} (D-\d{3})\b", decisions, flags=re.M))),
+        "pull_requests": prs, "review_records": len(review_files), "stages": stages, "tests": TESTS,
+        "commit": RECORDS_COMMIT,
+    }
+
+
+def checks(d5):
+    worst = lambda k: max(abs(x["checks"]["residuals"][k]) for x in d5["runs"])   # noqa: E731
+    o = d5["oracle_references"].values()
+    return {"opensim_length_m": max(v["largest_length_difference_m"] for v in o),
+            "opensim_arm_m": max(v["largest_moment_arm_difference_m"] for v in o),
+            "two_methods_N_m": worst("newton_euler_vs_kane_N_m"),
+            "all_passed": all(v == "passed" for k, v in d5["status"].items() if k.endswith("verification"))}
+
+
+# ------------------------------------------------------------------ data
+def build_data(d5, report, assembled, growth, d3):
+    for key, role in (("d5", "d5_manifest"), ("growth", "d4_manifest")):
+        if report["inputs"][role]["sha256"] != d5page.OFFICIAL[key][2]:
+            raise SystemExit(f"the report was not computed from the official {key} manifest")
+    sets, t = muscle_sets(d5, assembled, growth, d3)
+    ib = bottom_index(d5)
+    cards, anatomy = muscles(d5, growth)
+    a2 = d5page.a2_evidence()
+    return {
+        "t": t, "bottom": ib, "names": d5page.NAMES, "groups": d5page.GROUPS, "everyday": EVERYDAY,
+        "bodies": list(d5page.LABELS), "sets": sets, "knee": knee_story(d5, assembled, official_d2(), d3),
+        "quiz": {"options": QUIZ, "by_body": quiz(sets, ib)},
+        "muscles": cards, "anatomy": anatomy,
+        "growth": {"added_d4": len(growth["specification"]["actuators"]) - len(assembled["specification"]["actuators"]),
+                   "added_d5": len(d5["specification"]["actuators"]) - len(growth["specification"]["actuators"]),
+                   "code_files_changed": sum(len(v["code"]) for v in a2.values()), "data_commits": len(a2)},
+        "predictions": predictions(report, growth, assembled),
+        "checks": checks(d5), "records": records(), "validity": d5["validity"],
+        "manifests": {k: {"path": p, "archived_at": c, "sha256": s}
+                      for k, (p, c, s) in {**{"d5": d5page.OFFICIAL["d5"], "report": d5page.OFFICIAL["report"]},
+                                           **d4page.OFFICIAL, "d2": D2}.items()},
+    }
+
+
+TEMPLATE = (Path(__file__).with_name("squat_overview_template.html")).read_text(encoding="utf-8")
+
+
+def render(*official):
+    data = json.dumps(build_data(*official), separators=(",", ":"), allow_nan=False)
+    return TEMPLATE.replace("__DATA__", data.replace("</", "<\\/"))
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--output", type=Path, default=ROOT / "SQUAT_OVERVIEW.html")
+    a = p.parse_args()
+    html = render(*load_official())
+    a.output.write_text(html, encoding="utf-8", newline="\n")
+    print(f"Overview written to {a.output} ({len(html.encode()) / 1e6:.2f} MB)")
+
+
+if __name__ == "__main__":
+    main()

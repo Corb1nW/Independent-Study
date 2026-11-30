@@ -1,0 +1,109 @@
+"""Tests of the general-audience overview page (tools/build_squat_overview.py).
+
+The page is presentation only. These tests check that it rebuilds byte for byte from the archived official files and
+pinned records, that the numbers it shows are those files' numbers, and that the builder's own checks fail when they
+should.
+"""
+import copy
+import json
+from pathlib import Path
+
+import pytest
+
+from tools import build_squat_overview as ov
+
+ROOT = Path(__file__).resolve().parents[1]
+PAGE = ROOT / "SQUAT_OVERVIEW.html"
+
+
+@pytest.fixture(scope="module")
+def official():
+    try:
+        return ov.load_official()
+    except SystemExit as exc:   # a shallow checkout lacks the archive commits
+        pytest.skip(f"official files need Git history: {exc}")
+
+
+@pytest.fixture(scope="module")
+def data(official):
+    try:
+        return ov.build_data(*official)
+    except SystemExit as exc:
+        if "is not available" in str(exc):
+            pytest.skip(f"pinned inputs need Git history: {exc}")
+        raise
+
+
+def page_data(html):
+    start = html.index("const DATA = ") + len("const DATA = ")
+    return json.loads(html[start:html.index(";\nconst JOINTS")].replace("<\\/", "</"))
+
+
+def test_committed_page_rebuilds_byte_for_byte(official, data):
+    assert ov.render(*official) == PAGE.read_text(encoding="utf-8")
+
+
+def test_page_data_equals_builder_data(data):
+    assert page_data(PAGE.read_text(encoding="utf-8")) == json.loads(json.dumps(data))
+
+
+def test_knee_story_matches_the_official_runs(official, data):
+    d5, _, assembled, _, _ = official
+    for body in ("female", "male", "gait2392"):
+        k = data["knee"][body]
+        assert k["hinge14"]["peak"] == round(ov.fixed(assembled, body)["reserve_summary"]["t_star_max_N_m"], 3)
+        assert k["moving14"]["peak"] == 0.0
+        assert k["hinge43"]["peak"] == round(ov.fixed(d5, body)["reserve_summary"]["t_star_max_N_m"], 3)
+    assert data["knee"]["male"]["hinge14"]["peak"] == 5.815 and data["knee"]["male"]["hinge43"]["peak"] == 3.372
+
+
+def test_activations_are_the_manifests(official, data):
+    d5, _, assembled, growth, _ = official
+    i = data["bottom"]
+    for key, m in (("14", assembled), ("16", growth), ("43", d5)):
+        run = ov.moving(m, "male")["series"]["activation"]
+        assert data["sets"][key]["male"]["act"]["vas_lat_r"][i] == round(run["vas_lat_r"][i], 3)
+    assert data["sets"]["43"]["male"]["q"]["knee"][i] == 100.0   # the bottom of the squat
+
+
+def test_quiz_answer_is_the_most_active_group(data):
+    for body, q in data["quiz"]["by_body"].items():
+        assert q["answer"] == max(q["peaks"], key=q["peaks"].get)
+        assert q["answer"] in data["quiz"]["options"]
+
+
+def test_predictions_and_counts(data, official):
+    assert [p["id"] for p in data["predictions"]] == ["KNEE", "H1", "H2", "H3", "H4"]
+    assert all(p["outcome"] == "supported" for p in data["predictions"])
+    rec = data["records"]
+    assert rec["decisions"] == 63 and rec["pull_requests"] == 57
+    assert data["growth"] == {"added_d4": 2, "added_d5": 27, "code_files_changed": 0, "data_commits": 2}
+    assert data["anatomy"] == {"total": 102, "before_d5": 56}
+
+
+def test_verdict_parser():
+    assert ov.verdict_of("- **Verdict:** **AMEND** on the D4 build.") == "AMEND"
+    assert ov.verdict_of("**Verdict AGREE.** No changes required") == "AGREE"
+    assert ov.verdict_of("Verdict: AGREE (recommendation)") == "AGREE"
+    with pytest.raises(SystemExit):
+        ov.verdict_of("No decision here.")
+
+
+def test_a_different_drawing_stops_the_build(official):
+    d5, report, assembled, growth, d3 = official
+    # iliacus is not among D3's 14 muscles, so only this builder's own check against D5 can catch the change
+    bad = copy.deepcopy(growth)
+    j = [a.split(":")[-1].lower() for a in bad["specification"]["actuators"]].index("iliacus_r")
+    ov.moving(bad, "male")["series"]["muscle_path_xy_m"][10][j][0][0] += 0.001
+    with pytest.raises(SystemExit, match="16-muscle drawing of iliacus_r .* differs from D5's"):
+        ov.muscle_sets(d5, assembled, bad, d3)
+    with pytest.raises(SystemExit, match="differs from D3's"):   # and a change to one of D3's 14 is caught too
+        bad3 = copy.deepcopy(assembled)
+        ov.moving(bad3, "male")["series"]["muscle_path_xy_m"][10][0][0][0] += 0.001
+        ov.muscle_sets(d5, bad3, growth, d3)
+
+
+def test_page_loads_no_scripts_from_outside():
+    html = PAGE.read_text(encoding="utf-8")
+    assert "<script src" not in html
+    assert html.count("https://fonts.googleapis.com") == 2   # fonts only; the page works without them
