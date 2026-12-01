@@ -134,6 +134,19 @@ def test_section_text_is_complete(data):
     assert all(len(x) == 3 and x[2] for k in ("ethics", "lessons", "improvements") for x in tx[k])   # each cites a record
 
 
+def test_timeline_starts_in_september_and_dates_come_from_git(data):
+    tl = data["records"]["timeline"]
+    assert tl[0]["date"] == "2026-09-03" and tl[0]["commit"] == "c7846bf"
+    dated = [e["date"] for e in tl if e["date"]]
+    assert dated == sorted(dated)
+    assert {e["era"] for e in tl} == set(range(len(data["records"]["eras"])))
+    undated = [e for e in tl if not e["date"]]
+    assert all(e["undated"] and not e["commit"] for e in undated)
+    assert sum("not recorded" in e["undated"] for e in undated) == 3   # ChatGPT's undated early versions
+    phase_a = next(e for e in tl if e["title"].startswith("Phase A built"))
+    assert phase_a["date"] == "2026-10-07"   # built on Oct 7; merged into the shared repository on Oct 21
+
+
 def test_verdict_parser():
     assert ov.verdict_of("- **Verdict:** **AMEND** on the D4 build.") == "AMEND"
     assert ov.verdict_of("**Verdict AGREE.** No changes required") == "AGREE"
