@@ -17,7 +17,7 @@ to a commit, so it rebuilds byte for byte on any later commit:
 - hypotheses H1 (D4 growth manifest) and H2-H4 (D5 report); the knee test's outcome from the D4 assembled manifest;
 - ontology content (muscle names, functions, crossings, nerves, evidence, the raw entry): from the module files the D5
   run read, by the Git blob IDs its manifest records;
-- the review record (verdicts), decision count, pull-request count and stage dates: read from Git at RECORDS_COMMIT;
+- the review record (verdicts), decision count and pull-request count: read from Git at RECORDS_COMMIT;
 - plain-language wording, display names and the curated story cards below: presentation text, each card citing its
   record in docs/ (checked to exist at RECORDS_COMMIT).
 """
@@ -122,73 +122,6 @@ CATCHES = [
     ("Roles swap too", "Phase B",
      "In Phase B, ChatGPT built a hip model and Claude reviewed three versions of it: AMEND, AMEND, then AGREE. The "
      "final review links the two before it.", "docs/reviews/2026-10-21_Claude_ReReview_Phase_B_Build_354984c.md"),
-]
-
-# The project timeline (Q92). A dated event takes its date from its commit (author date, read from Git); an event
-# without a recorded date says so. Upload dates are when a file reached the repository, not when it was written.
-ERAS = ["Groundwork", "ChatGPT's original model", "Claude joins; one shared workflow", "The squat",
-        "Sharing the work"]
-TIMELINE = [
-    ("c7846bf", None, 0, "corbin", "The project starts",
-     "Corbin creates the repository for his fall 2026 independent study and starts collecting research material."),
-    ("045a39c", None, 0, "corbin", "The goal, written down",
-     "Apply dynamic systems and control theory to physical therapy: a digital twin of the musculoskeletal system "
-     "whose parameters can be tuned to reflect real conditions. His notes list uses: personalized care, studying for "
-     "students, and testing treatment plans."),
-    (None, "September, by the 23rd (exact date not recorded)", 1, "chatgpt", "The framework",
-     "ChatGPT writes the Musculoskeletal Digital Twin Ontological Framework: define what exists before writing "
-     "simulation code, and keep the physical human, the model, measurements, tasks and conditions apart (D-001). "
-     "Uploaded to the repository on Sep 23."),
-    (None, "September, by the 23rd (exact date not recorded)", 1, "chatgpt", "v0.1: the pelvis and hip ontology",
-     "The first version of the knowledge map, written up as a document (uploaded Sep 23) with a first machine-readable "
-     "implementation (uploaded Sep 30). Its rule: anatomical truth is stored separately from modeling assumptions."),
-    ("4a6701f", None, 1, "chatgpt", "The source and evidence standard (uploaded)",
-     "ChatGPT's rules for which kinds of source can support which kinds of claim, so a textbook is never cited for a "
-     "muscle-model parameter. Exact writing date not recorded."),
-    (None, "September, by the 30th (exact dates not recorded)", 1, "chatgpt", "v0.2 to v0.4: schema first, values second",
-     "A machine-readable ontology (v0.2), then a quantitative property schema (LB-QPS v0.1 in v0.3, v0.2 in v0.4) "
-     "that says what a number must carry, such as its source, units and conditions, before it may be used."),
-    ("d7e9af4", None, 1, "chatgpt", "v0.5: gluteus maximus, the reference muscle (uploaded)",
-     "The first fully documented muscle, with evidence tied to each individual claim, uploaded with the code of "
-     "v0.1 and, the same day, the schema's rationale. This is the work Claude would review."),
-    ("d04fb78", None, 2, "claude", "Claude's first review",
-     "Corbin shares ChatGPT's work with Claude. Claude's technical review finds real defects, ChatGPT answers it, "
-     "the decision log starts, and ChatGPT's v0.5 is frozen as the baseline."),
-    ("4abb4f1", None, 2, "claude", "Phase A built: fix what's broken",
-     "Nine data defects fixed and a layered validator added, so bad data is rejected instead of silently used."),
-    ("2814236", None, 2, "both", "Into one shared GitHub repository",
-     "A pilot moves the work into Corbin's repository: branches, pull requests, reviews pinned to exact versions, "
-     "and only Corbin merges (D-051)."),
-    ("29e256e", None, 2, "chatgpt", "Phase A reviewed by ChatGPT and merged",
-     "ChatGPT's first review in the new workflow (AMEND); Claude's fixes; Corbin merges."),
-    ("29e10d0", None, 2, "chatgpt", "Phase B: one muscle moves the hip",
-     "Roles swapped: ChatGPT builds a one-joint hip model driven by the gluteus maximus, Claude reviews it "
-     "(AMEND, AMEND, AGREE). Built from Oct 21; merged on this date."),
-    ("9cc3963", None, 2, "both", "One-page role skills",
-     "A long protocol is replaced by short Builder and Reviewer rules that both AIs follow (D-054)."),
-    ("fe705de", None, 2, "claude", "Phase C: every number traceable",
-     "Claude builds the foundations Phase D needs: run records with fingerprints and a gate that refuses untraceable "
-     "inputs. ChatGPT reviews."),
-    ("a14238e", None, 3, "claude", "The squat is chosen",
-     "Phase D plan accepted: a side-view squat, first mechanics, then muscles (D-058)."),
-    ("3b6f6e6", None, 3, "claude", "D1: a squatting skeleton obeys Newton's laws",
-     "Three bodies, checked two independent ways; ChatGPT re-runs everything and gets identical results."),
-    ("ef3df1e", None, 3, "claude", "D2: the first 14 muscles",
-     "The muscles come up short at the bottom of the squat for two bodies: the clue behind the knee mystery. "
-     "(Merged before its review; the review then found two bugs, both fixed.)"),
-    ("d5ebd72", None, 3, "claude", "D3: a knee whose centre moves",
-     "The shortfall disappears: hypothesis supported."),
-    ("371d437", None, 3, "both", "The goal sharpened",
-     "On Nov 11 Corbin narrows the aim: show that work with AI can be real research, and that an ontology can "
-     "build a digital twin, using one motion, the squat. The plan (D-061) is reviewed and merged on this date."),
-    ("b74d888", None, 3, "claude", "D4: the model is built from the knowledge map",
-     "General code with no anatomy in it assembles the model; adding the iliopsoas needs no code change."),
-    ("9cda335", None, 3, "claude", "D5: all 43 leg muscles",
-     "Every lower-limb muscle enters the map; 27 more muscle units join the model as data only."),
-    ("20300ef", None, 4, "both", "This overview",
-     "Built for a general audience, reviewed by ChatGPT (AMEND, then AGREE), then extended at Corbin's request."),
-    (None, "Friday, December 4, 2026 (planned)", 4, "corbin", "Math and science day",
-     "Corbin presents the project to high-school seniors visiting campus."),
 ]
 
 # Section 5 additions (Q90, Q91). Capabilities as the records show them; dates matter because tools change.
@@ -527,13 +460,6 @@ def records():
     decisions = at_records("docs/DECISIONS.md")
     log = _git_bytes("log", RECORDS_COMMIT, "--format=%s").decode("utf-8")
     merged = {int(n) for n in re.findall(r"Merge pull request #(\d+)", log)}
-    timeline = []
-    for commit, undated, era, who, title, text in TIMELINE:
-        if (commit is None) == (undated is None):
-            raise SystemExit(f"timeline event {title!r} needs exactly one of a commit or an undated label")
-        date = _git_bytes("show", "-s", "--format=%as", commit).decode().strip() if commit else None
-        timeline.append({"commit": commit, "date": date, "undated": undated, "era": era, "who": who,
-                         "title": title, "text": text})
     tree = _git_bytes("ls-tree", f"{RECORDS_COMMIT}:docs/reviews").decode().splitlines()
     review_files = [x for x in tree if x.split()[1] == "blob"]
     branches = re.findall(r"Merge pull request #\d+ from \S+?/(\S+)", log)
@@ -543,7 +469,6 @@ def records():
     return {
         "branches_by_model": by_model, "review_branches": sum(1 for b in branches if b.startswith("reviews/")),
         "reviews_by_model": reviews_by_model,
-        "timeline": timeline, "eras": ERAS,
         "reviews": reviews,
         "catches": [{"title": t, "tag": g, "text": x, "record": p} for t, g, x, p in CATCHES],
         "decisions": decision_count(decisions),

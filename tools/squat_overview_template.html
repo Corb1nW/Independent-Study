@@ -135,22 +135,6 @@ pre.entry { margin: 0; padding: 14px; background: var(--bg); border: 1px solid v
 .catch { display: grid; gap: 6px }
 .catch .tag { justify-self: start }
 .verify b { display: block; font-family: var(--font-display); font-weight: 900; font-size: 34px; line-height: 1.05; color: var(--accent); font-variant-numeric: tabular-nums }
-.era { margin: 26px 0 10px; font-family: var(--font-display); font-weight: 900; font-size: 22px }
-.era:first-child { margin-top: 0 }
-.ev { display: grid; grid-template-columns: 190px 22px 1fr; gap: 0 14px; position: relative }
-.ev .when { text-align: right; font-family: var(--font-data); font-size: 14px; color: var(--ink-2); padding-top: 14px }
-.ev .when.undated { font-style: italic; color: var(--amend) }
-.ev .rail { position: relative } .ev .rail::before { content: ""; position: absolute; left: 10px; top: 0; bottom: 0; width: 2px; background: var(--line) }
-.ev .rail span { position: absolute; left: 3px; top: 16px; width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--surface) }
-.ev .rail span.undated { background: transparent !important; border: 3px dashed var(--amend) }
-.ev .body { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; margin: 6px 0 }
-.ev .body h3 { font-size: 18px; margin: 0 0 4px } .ev .body p { margin: 0; font-size: 16px }
-.ev .body a { font-family: var(--font-data); font-size: 12.5px }
-@media (max-width: 700px) { .ev { grid-template-columns: 22px 1fr } .ev .when { grid-column: 2; text-align: left; padding-top: 8px } .ev .rail { grid-row: 1 / span 2; grid-column: 1 } }
-.timeline { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-top: 8px }
-@media (max-width: 900px) { .timeline { grid-template-columns: repeat(2, 1fr) } }
-.tl { border-top: 4px solid var(--accent); padding-top: 8px; font-size: 14.5px }
-.tl b { display: block; font-family: var(--font-display); font-size: 17px } .tl span { color: var(--muted); font-family: var(--font-data); font-size: 12.5px }
 ul.clean { margin: 0; padding-left: 20px } ul.clean li { margin: 6px 0 }
 .next { border-top: 6px solid var(--accent) }
 .table { width: 100%; border-collapse: collapse; font-size: 16px }
@@ -178,7 +162,7 @@ footer code { font-size: 12.5px; overflow-wrap: anywhere }
 <nav class="top" aria-label="Sections"><div class="wrap">
   <b>Building a leg from facts</b>
   <a href="#meet">The model</a><a href="#predict">Predict</a><a href="#map">Knowledge map</a>
-  <a href="#mystery">The knee mystery</a><a href="#ai">Two AIs + a human</a><a href="#story">Timeline</a><a href="#github">GitHub</a><a href="#ethics">Ethics</a><a href="#limits">Limits</a><a href="#next">What's next</a><a href="#lessons">Lessons</a>
+  <a href="#mystery">The knee mystery</a><a href="#ai">Two AIs + a human</a><a href="#github">GitHub</a><a href="#ethics">Ethics</a><a href="#limits">Limits</a><a href="#next">What's next</a><a href="#lessons">Lessons</a>
 </div></nav>
 
 <header class="hero wrap">
@@ -310,19 +294,8 @@ footer code { font-size: 12.5px; overflow-wrap: anywhere }
   <div class="grid3" id="verify"></div>
 </section>
 
-<section class="chapter wrap" id="story">
-  <div class="chap-num">6 · How we got here</div>
-  <h2>From an idea in September to a 43-muscle squat.</h2>
-  <p class="intro">The project began with Corbin's goal and ChatGPT's original framework and ontology. Claude joined in
-    October, and the two AIs have worked through one shared repository since. Dates come from the repository's history.
-    ChatGPT's early versions were written before they were uploaded, and their exact dates weren't recorded, so they are
-    marked that way.</p>
-  <div class="row" id="tl-legend" style="margin-bottom:14px;gap:18px"></div>
-  <div id="story-list"></div>
-</section>
-
 <section class="chapter wrap" id="github">
-  <div class="chap-num">7 · Where the AIs meet</div>
+  <div class="chap-num">6 · Where the AIs meet</div>
   <h2>GitHub: one shared, permanent lab notebook.</h2>
   <p class="intro">The two AIs never talk to each other directly. They work in different apps, with different tools. What
     connects them is <b>GitHub</b>, a website that stores code with its complete history. Every change, review and
@@ -335,7 +308,7 @@ footer code { font-size: 12.5px; overflow-wrap: anywhere }
 </section>
 
 <section class="chapter wrap" id="ethics">
-  <div class="chap-num">8 · Ethical AI for science</div>
+  <div class="chap-num">7 · Ethical AI for science</div>
   <h2>Fast is easy. Trustworthy takes rules.</h2>
   <p class="intro">AI can produce code, analysis and confident-sounding text in seconds, and some of it will be wrong.
     Science only works if people can trust and check results, so the project runs on rules written down before the work
@@ -348,7 +321,7 @@ footer code { font-size: 12.5px; overflow-wrap: anywhere }
 </section>
 
 <section class="chapter wrap" id="limits">
-  <div class="chap-num">9 · Honest limits</div>
+  <div class="chap-num">8 · Honest limits</div>
   <h2>What this model can't do yet.</h2>
   <p class="intro">Saying what a model can't do is part of doing science honestly. These are the open problems.</p>
   <div class="grid2">
@@ -366,7 +339,7 @@ footer code { font-size: 12.5px; overflow-wrap: anywhere }
 </section>
 
 <section class="chapter wrap" id="next">
-  <div class="chap-num">10 · What's next</div>
+  <div class="chap-num">9 · What's next</div>
   <h2>From a designed squat to real people, and beyond.</h2>
   <div class="grid3">
     <div class="panel next"><span class="tag">Proposed, not started</span><h3>Compare with real squats</h3><p style="margin:0">A <a href="https://doi.org/10.1038/s41597-023-02840-6" target="_blank" rel="noopener">published dataset</a> has 12 adults doing squats with a 25 lb weight,
@@ -381,7 +354,7 @@ footer code { font-size: 12.5px; overflow-wrap: anywhere }
 </section>
 
 <section class="chapter wrap" id="lessons">
-  <div class="chap-num">11 · Scaling up</div>
+  <div class="chap-num">10 · Scaling up</div>
   <h2>What we learned, and how a bigger study would run.</h2>
   <p class="intro">This project is a proof of concept: one student, two AIs, one squat. A larger research project, with
     more people, real patient data and results others will rely on, needs a sturdier version of the same workflow. These
@@ -691,23 +664,7 @@ $("caps").innerHTML = `<tr><th>Capability</th><th><span class="who" style="backg
 $("both").innerHTML = `Both models have done both jobs. Merged branches: Claude ${R.branches_by_model.claude}, ChatGPT ${R.branches_by_model.chatgpt}.
   Review records: ChatGPT ${R.reviews_by_model.chatgpt}, Claude ${R.reviews_by_model.claude} (counted at <code>${R.commit.slice(0, 7)}</code>).`;
 
-// ---------------------------------------------------------------- 6 timeline
-const WHO_LABEL = {corbin: ["Corbin", "--human"], chatgpt: ["ChatGPT", "--chatgpt"], claude: ["Claude", "--claude"], both: ["Both AIs, with Corbin", "--muted"]};
-$("tl-legend").innerHTML = Object.values(WHO_LABEL).map(([t, c]) => `<span style="font-size:15px;font-weight:700"><span class="who" style="background:var(${c})"></span>${t}</span>`).join("") +
-  `<span style="font-size:15px;color:var(--amend)"><span class="who" style="border:2px dashed var(--amend);background:transparent"></span>date not recorded</span>`;
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const nice = d => `${MONTHS[+d.slice(5, 7) - 1]} ${+d.slice(8, 10)}, ${d.slice(0, 4)}`;
-let html = "", era = -1;
-for (const e of R.timeline) {
-  if (e.era !== era) { era = e.era; html += `<div class="era">${esc(R.eras[era])}</div>`; }
-  const [who, col] = WHO_LABEL[e.who], unrec = !e.date && /not recorded/.test(e.undated);
-  html += `<div class="ev"><div class="when ${unrec ? "undated" : ""}">${e.date ? nice(e.date) : esc(e.undated)}</div>
-    <div class="rail"><span class="${unrec ? "undated" : ""}" style="background:var(${col})"></span></div>
-    <div class="body"><h3>${esc(e.title)}</h3><p>${esc(e.text)}</p><span class="small">${esc(who)}${e.commit ? ` · <a href="https://github.com/Corb1nW/Independent-Study/commit/${e.commit}" target="_blank" rel="noopener">commit ${e.commit}</a>` : ""}</span></div></div>`;
-}
-$("story-list").innerHTML = html;
-
-// ---------------------------------------------------------------- 7 GitHub
+// ---------------------------------------------------------------- 6 GitHub
 (function drawGit() {
   const s = $("gitgraph"), main = css("--ink-2"), cl = css("--claude"), gp = css("--chatgpt"), hu = css("--human"), ink = css("--ink");
   const yM = 165, yB = 85, yR = 250;
