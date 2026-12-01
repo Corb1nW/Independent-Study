@@ -299,7 +299,8 @@ footer code { font-size: 12.5px; overflow-wrap: anywhere }
   <h2>GitHub: one shared, permanent lab notebook.</h2>
   <p class="intro">The two AIs never talk to each other directly. They work in different apps, with different tools. What
     connects them is <b>GitHub</b>, a website that stores code with its complete history. Every change, review and
-    decision goes through it, so each AI always sees exactly the same version, and nothing is lost or quietly changed.</p>
+    decision goes through it. Every handoff names the exact commit, and the other AI checks that same commit, from the
+    repository or from a matching archive, so nothing is lost or quietly changed.</p>
   <div class="panel"><h3>One real round trip: building Stage D5</h3>
     <svg id="gitgraph" viewBox="0 0 980 300" role="img" aria-label="Branch diagram: build branch, review branch, merges into main"></svg>
     <p class="small" style="margin:4px 0 0">Simplified. Branch names, commits and pull-request numbers are the real ones. ChatGPT re-reviewed the fix (AGREE at 5e99008) before Corbin merged both; that re-review record came into the repository with the next records update (PR #57).</p></div>
@@ -314,8 +315,9 @@ footer code { font-size: 12.5px; overflow-wrap: anywhere }
     Science only works if people can trust and check results, so the project runs on rules written down before the work
     started. Each one below is something the project actually does, with the record that shows it.</p>
   <div class="cards" id="ethics-cards"></div>
-  <div class="callout"><b>Looking ahead (our view, not yet a project decision).</b> This model uses no data from real
-    people yet. Before patient data is ever used, for example to personalize the model for a physical therapy patient, it
+  <div class="callout"><b>Looking ahead (our view, not yet a project decision).</b> Our body models use published
+    measurements from human studies. The squat motion was designed for the demo. We have yet to compare it with measured
+    squats or use individual patient data. Before patient data is ever used, for example to personalize the model for a physical therapy patient, it
     would need informed consent, privacy protection and approval from an ethics board. And no result here is medical
     advice: the project's own records say clinical validity is not established.</div>
 </section>
@@ -625,7 +627,7 @@ $("principles").innerHTML = O.principles.map(p => `<li>${esc(PRINCIPLE[p] || p)}
 $("onto-benefits").innerHTML = [
   ["Build the model from data", "General-purpose code reads the map and assembles bones, joints and muscles. The code names no anatomy at all."],
   ["Grow without new code", `Going from 14 to 43 muscle units meant adding facts. Simulation code files changed in D5's data-only steps: ${G.code_files_changed}.`],
-  ["Catch mistakes both ways", "The map checks the model and the model checks the map: four missing knee links were found, and 20 places where the model's muscle paths differ from the anatomy are declared, not hidden (like the TFL)."],
+  ["Catch mistakes both ways", "The map checks the model and the model checks the map: missing knee links for four thigh muscles, on both legs, were found, and 20 places where the model's muscle paths differ from the anatomy are declared, not hidden (like the TFL)."],
   ["Every fact traceable", "Each muscle card links the source behind it, and every number in the datasets must cite where it came from."],
   ["One shared language", "The human and both AIs refer to the same IDs, so “the right semitendinosus” means exactly one thing to everyone."],
   ["Ready for what's next", "Later, a weak or injured muscle is a changed property of one entity, a patient is new values for the same entities, and a new motion is a new task in the map. These are plans, not built yet."],
@@ -662,7 +664,7 @@ $("reasons").innerHTML = TX.role_reasons.map(([t, d], k) => `<div class="panel">
 $("caps").innerHTML = `<tr><th>Capability</th><th><span class="who" style="background:${WHO.claude}"></span>Claude</th><th><span class="who" style="background:${WHO.chatgpt}"></span>ChatGPT</th><th>Record</th></tr>` +
   TX.capabilities.map(([c, a, b, r]) => `<tr><td>${esc(c)}</td><td>${esc(a)}</td><td>${esc(b)}</td><td class="src">${esc(r)}</td></tr>`).join("");
 $("both").innerHTML = `Both models have done both jobs. Merged branches: Claude ${R.branches_by_model.claude}, ChatGPT ${R.branches_by_model.chatgpt}.
-  Review records: ChatGPT ${R.reviews_by_model.chatgpt}, Claude ${R.reviews_by_model.claude} (counted at <code>${R.commit.slice(0, 7)}</code>).`;
+  Files in the review directory by named author: ChatGPT ${R.reviews_by_model.chatgpt}, Claude ${R.reviews_by_model.claude} (at <code>${R.commit.slice(0, 7)}</code>).`;
 
 // ---------------------------------------------------------------- 6 GitHub
 (function drawGit() {

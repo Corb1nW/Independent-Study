@@ -135,7 +135,9 @@ CAPABILITIES = [
      "D-051 pilot"),
     ("Run OpenSim, the field's standard tool", "Yes (builds the reference data)", "Yes (re-ran it in its reviews)",
      "D-059 build; D2 review"),
-    ("Run tools that need the full Git history", "Yes", "No, archives carry no history", "D-051 pilot"),
+    ("Run tools that need the full Git history", "Yes",
+     "Not from source-only ZIP archives, which carry no history (October). Later reviews used an uploaded Git bundle or "
+     "a full repository checkout", "D-051 pilot; D1 execution; PR #59 reviews"),
     ("Push a branch and open a pull request", "Yes", "Yes", "D-051 pilot; Q11"),
     ("Open the page in a real browser", "Yes (headless Chrome)",
      "Failed in its first overview review, worked in the re-review", "PR #59 reviews"),
@@ -160,8 +162,8 @@ GITHUB = [
     ("Only the human merges", "The main branch is protected: changes go in only through a pull request, and history "
      "cannot be rewritten or deleted. Only Corbin merges. Because both AIs work through his account, that last part is "
      "a rule everyone follows, not a lock."),
-    ("Robots re-check the work", "GitHub Actions runs the tests on every push, and a second job rebuilds the official "
-     "Stage D4 results from scratch with pinned software versions and compares them number by number."),
+    ("Robots re-check the work", "GitHub Actions runs the tests on every push. A second job, started on demand or by "
+     "pushing a verification branch, rebuilds the official Stage D4 results from scratch with pinned software versions and compares them number by number."),
     ("The records live with the code", "Decisions (DECISIONS.md), status (PROJECT_STATE.md), every review "
      "(docs/reviews/) and every source (sources/SOURCES.md) are files in the same repository, versioned like the code."),
     ("Workarounds, written down", "Both models use Corbin's GitHub account, so GitHub can't tell them apart: every "
@@ -174,7 +176,7 @@ ETHICS = [
     ("Say what the AI did", "Every commit, pull request and review names the model that wrote it. This page says so too.",
      "Builder and Reviewer skills"),
     ("Never make things up", "No invented numbers, sources, citations or test results. Every value is labelled as "
-     "sourced, derived from sources, or an assumption.", "Builder and Reviewer skills; D-055"),
+     "sourced, derived from sources, an assumption, or a demonstration value.", "Builder and Reviewer skills; D-055"),
     ("Credit the sources honestly", "Every source is listed once, marked as read, only seen cited elsewhere, or used "
      "for background.", "D-057"),
     ("Check independently, and admit conflicts", "A reviewer must say when it is checking wording it wrote itself. "
@@ -464,8 +466,9 @@ def records():
     review_files = [x for x in tree if x.split()[1] == "blob"]
     branches = re.findall(r"Merge pull request #\d+ from \S+?/(\S+)", log)
     by_model = {m: sum(1 for b in branches if f"/{m}-" in f"/{b.split('/', 1)[-1]}") for m in ("claude", "chatgpt")}
-    reviews_by_model = {m: sum(1 for x in review_files if f"_{m}_" in x.split(None, 3)[3].lower())
-                        for m in ("claude", "chatgpt")}
+    # The author is the name in the filename's second slot (YYYY-MM-DD_<Author>_...), not any mention of a model.
+    authors = [x.split(None, 3)[3].split("_")[1].lower() for x in review_files]
+    reviews_by_model = {m: authors.count(m) for m in ("claude", "chatgpt")}
     return {
         "branches_by_model": by_model, "review_branches": sum(1 for b in branches if b.startswith("reviews/")),
         "reviews_by_model": reviews_by_model,

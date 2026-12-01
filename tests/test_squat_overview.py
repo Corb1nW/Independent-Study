@@ -123,7 +123,9 @@ def test_muscle_graph_uses_map_names(data):
 
 def test_counts_by_model(data):
     rec = data["records"]
-    assert rec["reviews_by_model"] == {"claude": 16, "chatgpt": 41}
+    # by the author slot of the filename: ChatGPT's response to Claude's skill review counts for ChatGPT only
+    assert rec["reviews_by_model"] == {"claude": 15, "chatgpt": 41}
+    assert sum(rec["reviews_by_model"].values()) == rec["review_records"]
     assert rec["branches_by_model"] == {"claude": 32, "chatgpt": 24} and rec["review_branches"] == 19
     assert rec["branches_by_model"]["claude"] + rec["branches_by_model"]["chatgpt"] == rec["merged_pull_requests"]
 
