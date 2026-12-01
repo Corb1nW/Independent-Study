@@ -104,6 +104,36 @@ def test_decision_count_rejects_gaps():
         ov.decision_count("### D-001\n### D-003\n")
 
 
+def test_ontology_view_counts_the_modules(data):
+    o = data["ontology"]
+    assert o["entities"] == 322 and o["classes"]["SkeletalMuscle"] == 102 and len(o["classes"]) == 24
+    assert o["links"]["CROSSES"] == 144   # 128 in the entities plus the 16 knee edges of the D4 repair
+    assert o["total_links"] == sum(o["links"].values()) == 716
+    assert o["modules"] == ["pelvis_hip_complex", "lower_limb_sagittal", "foot"]
+    assert "anatomical_fact_is_separate_from_model_assumption" in o["principles"]
+
+
+def test_muscle_graph_uses_map_names(data):
+    g = data["muscles"]["glut_max2_r"]["graph"]
+    assert {"rel": "CROSSES", "id": "LB:JOINT:HIP_R", "name": "Hip Joint", "class": "SynovialBallAndSocketJoint"} in g
+    assert {e["rel"] for e in g} <= set(ov.GRAPH_RELATIONS)
+    knee = {e["id"] for e in data["muscles"]["semiten_r"]["graph"] if e["rel"] == "CROSSES"}
+    assert "LB:JOINT:KNEE_R" in knee   # a D4 relationship addition, merged
+
+
+def test_counts_by_model(data):
+    rec = data["records"]
+    assert rec["reviews_by_model"] == {"claude": 16, "chatgpt": 41}
+    assert rec["branches_by_model"] == {"claude": 32, "chatgpt": 24} and rec["review_branches"] == 19
+    assert rec["branches_by_model"]["claude"] + rec["branches_by_model"]["chatgpt"] == rec["merged_pull_requests"]
+
+
+def test_section_text_is_complete(data):
+    tx = data["text"]
+    assert len(tx["role_reasons"]) == 4 and all(len(r) == 4 for r in tx["capabilities"])
+    assert all(len(x) == 3 and x[2] for k in ("ethics", "lessons", "improvements") for x in tx[k])   # each cites a record
+
+
 def test_verdict_parser():
     assert ov.verdict_of("- **Verdict:** **AMEND** on the D4 build.") == "AMEND"
     assert ov.verdict_of("**Verdict AGREE.** No changes required") == "AGREE"

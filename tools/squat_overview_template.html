@@ -29,6 +29,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 60px }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 18px; line-height: 1.55 }
 a { color: var(--accent) }
 code, pre { font-family: var(--font-data) }
+code { overflow-wrap: anywhere }
 .wrap { max-width: 1200px; margin: 0 auto; padding: 0 max(18px, env(safe-area-inset-left, 0px)) }
 nav.top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line) }
 nav.top .wrap { display: flex; gap: 6px 20px; align-items: center; overflow-x: auto; scrollbar-width: none; padding-block: 10px }
@@ -140,6 +141,23 @@ pre.entry { margin: 0; padding: 14px; background: var(--bg); border: 1px solid v
 .tl b { display: block; font-family: var(--font-display); font-size: 17px } .tl span { color: var(--muted); font-family: var(--font-data); font-size: 12.5px }
 ul.clean { margin: 0; padding-left: 20px } ul.clean li { margin: 6px 0 }
 .next { border-top: 6px solid var(--accent) }
+.table { width: 100%; border-collapse: collapse; font-size: 16px }
+.table th, .table td { text-align: left; vertical-align: top; padding: 10px 12px; border-top: 1px solid var(--line) }
+.table th { font-size: 14px; color: var(--muted); font-weight: 700; border-top: 0 }
+.table td:first-child { font-weight: 700 }
+.table .src { font-size: 13px; color: var(--muted); white-space: nowrap }
+.scroll-x { overflow-x: auto }
+.who { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; margin-right: 6px }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px }
+.cards .panel p { margin: 0; font-size: 16px }
+.cards .panel .src { display: block; margin-top: 8px; font-size: 13px; color: var(--muted); font-family: var(--font-data) }
+.def { font-size: 21px; line-height: 1.5; max-width: 70ch }
+.def b { color: var(--accent) }
+.three { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0 }
+@media (max-width: 900px) { .three { grid-template-columns: 1fr 1fr } }
+.three .stat b { font-size: 38px }
+#graph, #gitgraph, #bigflow { width: 100%; height: auto; display: block }
+.proposal { display: inline-block; font-family: var(--font-data); font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: var(--amend-soft); color: var(--amend); font-weight: 500 }
 footer { padding-block: 60px 40px; color: var(--muted); font-size: 14px }
 footer code { font-size: 12.5px; overflow-wrap: anywhere }
 </style>
@@ -148,7 +166,7 @@ footer code { font-size: 12.5px; overflow-wrap: anywhere }
 <nav class="top" aria-label="Sections"><div class="wrap">
   <b>Building a leg from facts</b>
   <a href="#meet">The model</a><a href="#predict">Predict</a><a href="#map">Knowledge map</a>
-  <a href="#mystery">The knee mystery</a><a href="#ai">Two AIs + a human</a><a href="#limits">Limits</a><a href="#next">What's next</a>
+  <a href="#mystery">The knee mystery</a><a href="#ai">Two AIs + a human</a><a href="#github">GitHub</a><a href="#ethics">Ethics</a><a href="#limits">Limits</a><a href="#next">What's next</a><a href="#lessons">Lessons</a>
 </div></nav>
 
 <header class="hero wrap">
@@ -198,6 +216,23 @@ footer code { font-size: 12.5px; overflow-wrap: anywhere }
   <p class="intro">Most simulations write the anatomy straight into the code. Here the facts live in a separate
     <b>knowledge map</b> (scientists call it an <i>ontology</i>): every muscle, the joints it crosses, its nerve, and the
     source of each fact. General-purpose code reads the map and builds the model.</p>
+  <div class="panel">
+    <h3>So what is an ontology?</h3>
+    <p class="def">An <b>ontology</b> is a precise, written-down map of what exists in a field and how those things relate.
+      It has three parts: <b>classes</b> (the kinds of things: muscle, bone, joint, nerve), <b>entities</b> (each individual
+      thing, with a permanent ID such as <code>LB:MUS:TENSOR_FASCIAE_LATAE_R</code>), and <b>relationships</b> drawn from a
+      fixed vocabulary (a muscle <code>CROSSES</code> a joint, is <code>INNERVATED_BY</code> a nerve). Each fact carries
+      its source. Because it is exact and machine-readable, a computer can build from it and check it, not just a person read it.</p>
+    <div class="three" id="onto-stats"></div>
+    <p class="small" id="onto-layers" style="margin:0"></p>
+  </div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="panel"><h3 id="graph-title"></h3><p class="small" style="margin:0 0 6px">The selected muscle's links in the map. Click a muscle in the figure above to redraw it.</p>
+      <svg id="graph" viewBox="0 0 560 380" role="img" aria-label="Knowledge-map links of the selected muscle"></svg></div>
+    <div class="panel"><h3>The rules the map follows</h3><p class="small" style="margin:0 0 8px">Written into the ontology file itself:</p><ul class="clean" id="principles"></ul></div>
+  </div>
+  <h3 style="margin:26px 0 12px;font-size:26px">Why an ontology is worth it for this project</h3>
+  <div class="cards" id="onto-benefits" style="margin-bottom:22px"></div>
   <div class="pipe" id="pipe"></div>
   <div class="grid2" style="margin-top:22px">
     <div class="panel"><h3 id="entry-title"></h3><p class="small" id="entry-note" style="margin:0 0 10px"></p><pre class="entry" id="entry"></pre></div>
@@ -247,6 +282,14 @@ footer code { font-size: 12.5px; overflow-wrap: anywhere }
       <li><b>Tests aren't science.</b> Passing tests means the code does what it says, not that the biology is right.</li>
     </ul></div>
   </div>
+  <h3 style="margin:28px 0 6px;font-size:26px">Who does what, and why</h3>
+  <p class="intro" style="margin-bottom:14px">Claude has been the builder and ChatGPT the reviewer since Phase C. There was no
+    single reason: four things together made this split work.</p>
+  <div class="cards" id="reasons"></div>
+  <div class="panel" style="margin-top:16px"><h3>What each AI could actually do</h3>
+    <p class="small" style="margin:0 0 8px">As tested and recorded during the project. These tools change quickly, so a capability check came first.</p>
+    <div class="scroll-x"><table class="table" id="caps"></table></div>
+    <p class="small" id="both" style="margin:10px 0 0"></p></div>
   <div class="panel" style="margin-top:18px"><h3 id="ladder-title"></h3>
     <p class="small" style="margin:0 0 12px" id="ladder-note"></p><div class="ladder" id="ladder"></div></div>
   <h3 style="margin:28px 0 12px;font-size:26px">What the reviewer caught</h3>
@@ -257,8 +300,34 @@ footer code { font-size: 12.5px; overflow-wrap: anywhere }
   <div class="timeline" id="timeline"></div>
 </section>
 
+<section class="chapter wrap" id="github">
+  <div class="chap-num">6 · Where the AIs meet</div>
+  <h2>GitHub: one shared, permanent lab notebook.</h2>
+  <p class="intro">The two AIs never talk to each other directly. They work in different apps, with different tools. What
+    connects them is <b>GitHub</b>, a website that stores code with its complete history. Every change, review and
+    decision goes through it, so each AI always sees exactly the same version, and nothing is lost or quietly changed.</p>
+  <div class="panel"><h3>One real round trip: building Stage D5</h3>
+    <svg id="gitgraph" viewBox="0 0 980 300" role="img" aria-label="Branch diagram: build branch, review branch, merges into main"></svg>
+    <p class="small" style="margin:4px 0 0">Simplified. Branch names, commits and pull-request numbers are the real ones. ChatGPT re-reviewed the fix (AGREE at 5e99008) before Corbin merged both; that re-review record came into the repository with the next records update (PR #57).</p></div>
+  <div class="three" id="gh-stats" style="margin-top:16px"></div>
+  <div class="cards" id="gh-cards"></div>
+</section>
+
+<section class="chapter wrap" id="ethics">
+  <div class="chap-num">7 · Ethical AI for science</div>
+  <h2>Fast is easy. Trustworthy takes rules.</h2>
+  <p class="intro">AI can produce code, analysis and confident-sounding text in seconds, and some of it will be wrong.
+    Science only works if people can trust and check results, so the project runs on rules written down before the work
+    started. Each one below is something the project actually does, with the record that shows it.</p>
+  <div class="cards" id="ethics-cards"></div>
+  <div class="callout"><b>Looking ahead (our view, not yet a project decision).</b> This model uses no data from real
+    people yet. Before patient data is ever used, for example to personalize the model for a physical therapy patient, it
+    would need informed consent, privacy protection and approval from an ethics board. And no result here is medical
+    advice: the project's own records say clinical validity is not established.</div>
+</section>
+
 <section class="chapter wrap" id="limits">
-  <div class="chap-num">6 · Honest limits</div>
+  <div class="chap-num">8 · Honest limits</div>
   <h2>What this model can't do yet.</h2>
   <p class="intro">Saying what a model can't do is part of doing science honestly. These are the open problems.</p>
   <div class="grid2">
@@ -276,7 +345,7 @@ footer code { font-size: 12.5px; overflow-wrap: anywhere }
 </section>
 
 <section class="chapter wrap" id="next">
-  <div class="chap-num">7 · What's next</div>
+  <div class="chap-num">9 · What's next</div>
   <h2>From a designed squat to real people, and beyond.</h2>
   <div class="grid3">
     <div class="panel next"><span class="tag">Proposed, not started</span><h3>Compare with real squats</h3><p style="margin:0">A <a href="https://doi.org/10.1038/s41597-023-02840-6" target="_blank" rel="noopener">published dataset</a> has 12 adults doing squats with a 25 lb weight,
@@ -288,6 +357,23 @@ footer code { font-size: 12.5px; overflow-wrap: anywhere }
   </div>
   <div class="callout" style="margin-top:22px;font-size:20px"><b>Want to do this?</b> It takes calculus and physics
     (Newton's laws, torque), biology (anatomy), coding, and the habit of checking your own work, especially when an AI helps you write it.</div>
+</section>
+
+<section class="chapter wrap" id="lessons">
+  <div class="chap-num">10 · Scaling up</div>
+  <h2>What we learned, and how a bigger study would run.</h2>
+  <p class="intro">This project is a proof of concept: one student, two AIs, one squat. A larger research project, with
+    more people, real patient data and results others will rely on, needs a sturdier version of the same workflow. These
+    lessons come straight from what went wrong or worked here.</p>
+  <h3 style="margin:8px 0 12px;font-size:26px">Lessons learned</h3>
+  <div class="cards" id="lesson-cards"></div>
+  <h3 style="margin:30px 0 6px;font-size:26px">A stronger workflow for a bigger study <span class="proposal">Proposal</span></h3>
+  <p class="small" style="margin:0 0 12px">Our suggestion for future work, not something this project has done or decided.</p>
+  <div class="panel"><svg id="bigflow" viewBox="0 0 1000 250" role="img" aria-label="Proposed research workflow from question to public release"></svg></div>
+  <div class="cards" id="improve-cards" style="margin-top:16px"></div>
+  <div class="callout" style="margin-top:22px;font-size:20px"><b>The takeaway.</b> The AIs made the work fast. The
+    checking (a second AI, written rules, exact versions, and a human who decides) is what made it trustworthy. A
+    bigger study keeps that pattern and adds more humans, more automation, and openness from the start.</div>
 </section>
 
 <footer class="wrap" id="prov"></footer>
@@ -420,7 +506,7 @@ $("pipe").innerHTML = [
   ["3", "General builder", "Code that knows no anatomy reads the map and assembles bones, joints and muscles."],
   ["4", "Simulation", "Newton's laws, plus an optimizer that picks the muscle forces."],
 ].map(([n, t, d]) => `<div class="step"><div class="num">${n}</div><h3 style="margin-top:6px">${t}</h3><p style="margin:0;font-size:16px">${d}</p></div>`).join("");
-function drawEntry() {
+var drawEntry = function () {
   const c = DATA.muscles[selected];
   const ent = c.entry_entity.replace(/^Right /, "");
   $("entry-title").textContent = `${ent}, as the map stores it`;
@@ -428,7 +514,7 @@ function drawEntry() {
     (c.muscles.length > 1 ? ` This modeled unit stands for ${c.muscles.length} muscles; the entry shown is ${ent}'s.` : "") +
     (c.entry_has_additions ? " Its knee links were added in the Stage D4 repair and are shown merged." : "");
   $("entry").textContent = c.entry;
-}
+};
 $("growth").innerHTML = `<b>14</b><span>→</span><b>${14 + G.added_d4}</b><span>→</span><b style="color:var(--hot)">${14 + G.added_d4 + G.added_d5}</b><span>muscles</span>`;
 $("growth-note").innerHTML = `Stage D4 added the iliopsoas (${G.added_d4} muscles), Stage D5 added ${G.added_d5} more. Files of simulation code changed in D5's data-only steps:
   <b style="color:var(--ok)">${G.code_files_changed}</b>. Try the <a href="#meet">14 / 16 / All 43</a> switch above with the male body and watch the gluteus maximus activation drop.`;
@@ -523,6 +609,113 @@ $("prov").innerHTML = `<p><b>Where every number on this page comes from.</b> Sim
   the ${R.review_records} review record files and the ${R.merged_pull_requests} merged pull requests (through PR #${R.last_merged_pull_request}) are read from the repository at <code>${R.commit.slice(0, 7)}</code>. Automated tests: ${esc(R.tests)}.</p>
   <p>The squat motion is designed, not measured; nothing here has been compared with measured human data. Presentation only: this page changes no model, data or result.
   Repository: <a href="https://github.com/Corb1nW/Independent-Study">github.com/Corb1nW/Independent-Study</a>.</p>`;
+
+// ---------------------------------------------------------------- 3 ontology additions
+const O = DATA.ontology, TX = DATA.text;
+const nClasses = Object.keys(O.classes).length;
+$("onto-stats").innerHTML = [[nClasses, "classes (kinds of things)"], [O.entities, "entities, each with a permanent ID"],
+  [O.total_links, "relationship links"], [O.modules.length, "files (hip, lower limb, foot)"]]
+  .map(([b, t]) => `<div class="stat blue"><b>${b}</b><span>${t}</span></div>`).join("");
+$("onto-layers").innerHTML = `Most common classes: ${Object.entries(O.classes).slice(0, 5).map(([k, v]) => `${esc(k.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase())} (${v})`).join(", ")}.
+  Most common links: ${Object.entries(O.links).slice(0, 4).map(([k, v]) => `<code>${esc(k)}</code> (${v})`).join(", ")}. The project's first decision (D-001) set the bigger plan:
+  the ontology keeps <i>the physical human</i>, <i>the mathematical model</i>, <i>measurements</i>, <i>the task and environment</i>, and <i>conditions</i> apart. So far the
+  first two are built.`;
+const PRINCIPLE = {
+  anatomical_fact_is_separate_from_model_assumption: "Anatomy facts are kept separate from modeling shortcuts.",
+  entities_have_stable_ids: "Every entity has a permanent ID that never changes.",
+  relationships_use_controlled_predicates: "Links use a fixed vocabulary (CROSSES, INNERVATED_BY, …), never free text.",
+  numerical_parameters_require_provenance: "Every number must say where it came from.",
+  laterality_is_explicit: "Left and right are always stated.",
+  deferred_cross_module_attachments_are_documented: "Links still missing between files are written down, not forgotten.",
+};
+$("principles").innerHTML = O.principles.map(p => `<li>${esc(PRINCIPLE[p] || p)} <span class="small"><code>${esc(p)}</code></span></li>`).join("");
+$("onto-benefits").innerHTML = [
+  ["Build the model from data", "General-purpose code reads the map and assembles bones, joints and muscles. The code names no anatomy at all."],
+  ["Grow without new code", `Going from 14 to 43 muscle units meant adding facts. Simulation code files changed in D5's data-only steps: ${G.code_files_changed}.`],
+  ["Catch mistakes both ways", "The map checks the model and the model checks the map: four missing knee links were found, and 20 places where the model's muscle paths differ from the anatomy are declared, not hidden (like the TFL)."],
+  ["Every fact traceable", "Each muscle card links the source behind it, and every number in the datasets must cite where it came from."],
+  ["One shared language", "The human and both AIs refer to the same IDs, so “the right semitendinosus” means exactly one thing to everyone."],
+  ["Ready for what's next", "Later, a weak or injured muscle is a changed property of one entity, a patient is new values for the same entities, and a new motion is a new task in the map. These are plans, not built yet."],
+].map(([t, d]) => `<div class="panel"><h3>${t}</h3><p>${d}</p></div>`).join("");
+const REL_COLOR = {CROSSES: "--hot", INNERVATED_BY: "--accent", ORIGINATES_FROM: "--hip", INSERTS_ON: "--ankle", PART_OF: "--muted"};
+function drawGraph() {
+  const svg = $("graph"), c = DATA.muscles[selected], ent = c.entry_entity.replace(/^Right /, ""); svg.replaceChildren();
+  $("graph-title").textContent = `${ent} in the knowledge map`;
+  const cx = 280, cy = 190, edges = c.graph, n = edges.length;
+  edges.forEach((e, k) => {
+    const a = -Math.PI / 2 + 2 * Math.PI * k / Math.max(n, 1), rx = 205, ry = 140;
+    const x = cx + rx * Math.cos(a), y = cy + ry * Math.sin(a), col = css(REL_COLOR[e.rel] || "--muted");
+    el("line", {x1: cx, y1: cy, x2: x, y2: y, stroke: col, "stroke-width": 2.5}, svg);
+    const mx = cx + (x - cx) * 0.64, my = cy + (y - cy) * 0.64, lw = 7 * e.rel.length + 10;
+    el("rect", {x: mx - lw / 2, y: my - 9, width: lw, height: 17, rx: 4, fill: css("--surface")}, svg);
+    el("text", {x: mx, y: my + 4, "text-anchor": "middle", "font-size": 10.5, "font-family": css("--font-data"), fill: col, "font-weight": 500}, svg).textContent = e.rel;
+    const w = Math.min(170, 14 + 7.2 * e.name.length);
+    el("rect", {x: x - w / 2, y: y - 15, width: w, height: 30, rx: 15, fill: css("--surface"), stroke: col, "stroke-width": 2}, svg);
+    const t = el("text", {x, y: y + 5, "text-anchor": "middle", "font-size": 12.5, fill: css("--ink"), "font-weight": 700}, svg);
+    t.textContent = e.name.length > 24 ? e.name.slice(0, 23) + "…" : e.name; el("title", {}, t).textContent = `${e.name} (${e.class}) · ${e.id}`;
+  });
+  el("circle", {cx, cy, r: 58, fill: css("--surface")}, svg);
+  el("circle", {cx, cy, r: 58, fill: css("--hot"), opacity: 0.14}, svg);
+  el("circle", {cx, cy, r: 58, fill: "none", stroke: css("--hot"), "stroke-width": 3}, svg);
+  const words = ent.split(" "), lines = words.length > 1 && ent.length > 12 ? [words.slice(0, Math.ceil(words.length / 2)).join(" "), words.slice(Math.ceil(words.length / 2)).join(" ")] : [ent];
+  lines.forEach((l, k) => { el("text", {x: cx, y: cy + 5 + (k - (lines.length - 1) / 2) * 16, "text-anchor": "middle", "font-size": 13.5, "font-weight": 800, fill: css("--ink")}, svg).textContent = l; });
+  if (!n) el("text", {x: cx, y: cy + 80, "text-anchor": "middle", "font-size": 13, fill: css("--muted")}, svg).textContent = "No links of these kinds recorded yet.";
+}
+const _drawEntry = drawEntry; drawEntry = function () { _drawEntry(); drawGraph(); };
+
+// ---------------------------------------------------------------- 5 roles additions
+const WHO = {claude: css("--claude"), chatgpt: css("--chatgpt")};
+$("reasons").innerHTML = TX.role_reasons.map(([t, d], k) => `<div class="panel"><div class="num" style="font-family:var(--font-display);font-weight:900;font-size:30px;color:var(--hot);line-height:1">${k + 1}</div><h3 style="margin-top:6px">${esc(t)}</h3><p>${esc(d)}</p></div>`).join("");
+$("caps").innerHTML = `<tr><th>Capability</th><th><span class="who" style="background:${WHO.claude}"></span>Claude</th><th><span class="who" style="background:${WHO.chatgpt}"></span>ChatGPT</th><th>Record</th></tr>` +
+  TX.capabilities.map(([c, a, b, r]) => `<tr><td>${esc(c)}</td><td>${esc(a)}</td><td>${esc(b)}</td><td class="src">${esc(r)}</td></tr>`).join("");
+$("both").innerHTML = `Both models have done both jobs. Merged branches: Claude ${R.branches_by_model.claude}, ChatGPT ${R.branches_by_model.chatgpt}.
+  Review records: ChatGPT ${R.reviews_by_model.chatgpt}, Claude ${R.reviews_by_model.claude} (counted at <code>${R.commit.slice(0, 7)}</code>).`;
+
+// ---------------------------------------------------------------- 6 GitHub
+(function drawGit() {
+  const s = $("gitgraph"), main = css("--ink-2"), cl = css("--claude"), gp = css("--chatgpt"), hu = css("--human"), ink = css("--ink");
+  const yM = 165, yB = 85, yR = 250;
+  const txt = (x, y, t, o = {}) => { el("text", Object.assign({x, y, "font-size": 13, fill: ink}, o), s).textContent = t; };
+  [["Claude builds", cl], ["ChatGPT reviews", gp], ["Corbin merges", hu]].forEach(([t, c], k) => { el("circle", {cx: 26 + k * 170, cy: 22, r: 7, fill: c}, s); txt(38 + k * 170, 27, t, {"font-weight": 700}); });
+  el("line", {x1: 20, y1: yM, x2: 960, y2: yM, stroke: main, "stroke-width": 5, "stroke-linecap": "round"}, s);
+  txt(24, yM + 26, "main (protected)", {"font-weight": 700, fill: main});
+  el("path", {d: `M 110 ${yM} C 150 ${yM} 150 ${yB} 190 ${yB} L 690 ${yB} C 730 ${yB} 730 ${yM} 770 ${yM}`, fill: "none", stroke: cl, "stroke-width": 4}, s);
+  txt(190, yB - 18, "phase-d/claude-d5-build", {"font-family": css("--font-data"), fill: cl, "font-weight": 500});
+  [[250, "data-only steps"], [400, "official run 4c0e320"], [620, "fix for D5-B01"]].forEach(([x, t]) => {
+    el("circle", {cx: x, cy: yB, r: 8, fill: cl}, s); txt(x, yB + 26, t, {"text-anchor": "middle", "font-size": 12.5});
+  });
+  el("path", {d: `M 330 ${yM} C 370 ${yM} 370 ${yR} 410 ${yR} L 790 ${yR} C 830 ${yR} 830 ${yM} 870 ${yM}`, fill: "none", stroke: gp, "stroke-width": 4}, s);
+  txt(560, yR + 30, "reviews/chatgpt-d5-build-629c6b4", {"text-anchor": "middle", "font-family": css("--font-data"), fill: gp, "font-weight": 500});
+  el("circle", {cx: 510, cy: yR, r: 8, fill: gp}, s); txt(510, yR - 14, "review of 629c6b4: AMEND (D5-B01)", {"text-anchor": "middle", "font-size": 12.5});
+  [[770, "PR #55 merged", -20], [870, "PR #56 merged", -20]].forEach(([x, t, dy]) => { el("circle", {cx: x, cy: yM, r: 11, fill: hu, stroke: css("--surface"), "stroke-width": 3}, s); txt(x + (x === 770 ? -64 : 64), yM + dy, t, {"text-anchor": "middle", "font-size": 12.5, "font-weight": 700, fill: hu}); });
+  el("circle", {cx: 110, cy: yM, r: 7, fill: main}, s); el("circle", {cx: 330, cy: yM, r: 7, fill: main}, s);
+})();
+$("gh-stats").innerHTML = [[R.merged_pull_requests, "pull requests merged by Corbin"], [R.review_branches, "of them were ChatGPT review branches"], [R.review_records, "review records stored in the repository"], [R.decisions, "decision-log entries, versioned with the code"]]
+  .map(([b, t]) => `<div class="stat blue"><b>${b}</b><span>${t}</span></div>`).join("");
+$("gh-cards").innerHTML = TX.github.map(([t, d]) => `<div class="panel"><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join("");
+
+// ---------------------------------------------------------------- 7 ethics, 10 lessons
+const srcCards = (rows, label) => rows.map(([t, d, r]) => `<div class="panel"><h3>${esc(t)}</h3><p>${esc(d)}</p><span class="src">${label}${esc(r)}</span></div>`).join("");
+$("ethics-cards").innerHTML = srcCards(TX.ethics, "Record: ");
+$("lesson-cards").innerHTML = srcCards(TX.lessons, "Record: ");
+$("improve-cards").innerHTML = srcCards(TX.improvements, "Builds on: ");
+(function drawBig() {
+  const s = $("bigflow"), ink = css("--ink"), mut = css("--muted");
+  const steps = [["Question", "pre-registered", "--accent"], ["AI builds", "own signed identity", "--claude"], ["Automatic gates", "tests + exact rebuild", "--muted"],
+    ["AI review", "second model", "--chatgpt"], ["Expert review", "faculty + statistician", "--hip"], ["Human decides", "and merges", "--human"], ["Public release", "citable version", "--hot"]];
+  const w = 122, gap = 20, y = 80;
+  steps.forEach(([t, sub, c], k) => {
+    const x = 10 + k * (w + gap), col = css(c);
+    el("rect", {x, y, width: w, height: 86, rx: 14, fill: col, opacity: .13}, s);
+    el("rect", {x, y, width: w, height: 86, rx: 14, fill: "none", stroke: col, "stroke-width": 2.5}, s);
+    el("text", {x: x + w / 2, y: y + 38, "text-anchor": "middle", "font-size": 13.5, "font-weight": 800, fill: ink, "font-family": css("--font-display")}, s).textContent = t;
+    el("text", {x: x + w / 2, y: y + 60, "text-anchor": "middle", "font-size": 11.5, fill: mut}, s).textContent = sub;
+    if (k < steps.length - 1) el("text", {x: x + w + gap / 2, y: y + 49, "text-anchor": "middle", "font-size": 18, fill: mut, "font-weight": 700}, s).textContent = "›";
+  });
+  el("path", {d: `M ${10 + 3 * (w + gap) + w / 2} ${y + 92} Q ${10 + 2 * (w + gap)} ${y + 150} ${10 + 1 * (w + gap) + w / 2} ${y + 92}`, fill: "none", stroke: mut, "stroke-width": 2, "stroke-dasharray": "6 5"}, s);
+  el("text", {x: 10 + 2 * (w + gap) + w / 2, y: y + 148, "text-anchor": "middle", "font-size": 12.5, fill: mut}, s).textContent = "AMEND: fix and resubmit (same as now)";
+  el("text", {x: 500, y: 34, "text-anchor": "middle", "font-size": 13.5, fill: mut}, s).textContent = "Every step leaves a permanent record, as in this project";
+})();
 
 frame(); drawCard(); drawEntry(); drawKnee(); drawKneeDiagram(); requestAnimationFrame(tick);
 </script>

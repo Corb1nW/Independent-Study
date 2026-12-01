@@ -136,6 +136,100 @@ STAGES = [
     ("9cda335", "D5", "All 43 leg muscles"),
 ]
 
+# Section 5 additions (Q90, Q91). Capabilities as the records show them; dates matter because tools change.
+CAPABILITIES = [
+    ("Read the project's files at an exact version", "Yes", "Yes, through its GitHub connector",
+     "D-051 pilot (PROJECT_STATE.md, 2026-10-20/21)"),
+    ("Check out any version and run the code there", "Yes",
+     "Not at first: its sandbox could not reach github.com, so it ran archives or a Git bundle that Corbin uploaded; "
+     "later it also re-ran the GitHub Actions verification job itself", "D-051 pilot; D1 execution; D-062 Amendment 4"),
+    ("Install software packages", "Yes", "Only from offline package files Corbin uploaded (October 2026)",
+     "D-051 pilot"),
+    ("Run OpenSim, the field's standard tool", "Yes (builds the reference data)", "Yes (re-ran it in its reviews)",
+     "D-059 build; D2 review"),
+    ("Run tools that need the full Git history", "Yes", "No, archives carry no history", "D-051 pilot"),
+    ("Push a branch and open a pull request", "Yes", "Yes", "D-051 pilot; Q11"),
+    ("Open the page in a real browser", "Yes (headless Chrome)",
+     "Failed in its first overview review, worked in the re-review", "PR #59 reviews"),
+]
+ROLE_REASONS = [
+    ("It could run everything", "Claude could check out any version, install packages, run OpenSim and render pages on "
+     "its own, which is what a builder needs every day. ChatGPT's sandbox at first could not reach GitHub."),
+    ("Fresh eyes on the design", "ChatGPT wrote the original framework, ontology and code (versions 0.1 to 0.5). As "
+     "reviewer it checks someone else's building against the design it knows best, without grading its own code."),
+    ("Roles alternate", "In Phase B, ChatGPT built and Claude reviewed. For Phases C and D the roles were swapped, so "
+     "both models have done both jobs."),
+    ("It worked in practice", "In Corbin's experience the split worked well: the builder kept moving, and the reviewer's "
+     "findings were real (17 AMEND verdicts in Phase D, each answered with a fix)."),
+]
+GITHUB = [
+    ("One branch per job", "Every piece of work, and every review, gets its own branch with a name that says who and "
+     "what, like phase-d/claude-d5-build or reviews/chatgpt-d5-build-629c6b4."),
+    ("Pull requests are the meeting room", "A pull request (PR) shows exactly what changed. The builder's handoff, the "
+     "reviewer's verdict and the answers to each finding all live there."),
+    ("A fingerprint for every version", "Each commit has a unique ID (its SHA). Every review names the exact SHA it "
+     "checked, and any new commit needs a new review. Nobody can quietly change what was approved."),
+    ("Only the human merges", "The main branch is protected: changes go in only through a pull request, and history "
+     "cannot be rewritten or deleted. Only Corbin merges. Because both AIs work through his account, that last part is "
+     "a rule everyone follows, not a lock."),
+    ("Robots re-check the work", "GitHub Actions runs the tests on every push, and a second job rebuilds the official "
+     "Stage D4 results from scratch with pinned software versions and compares them number by number."),
+    ("The records live with the code", "Decisions (DECISIONS.md), status (PROJECT_STATE.md), every review "
+     "(docs/reviews/) and every source (sources/SOURCES.md) are files in the same repository, versioned like the code."),
+    ("Workarounds, written down", "Both models use Corbin's GitHub account, so GitHub can't tell them apart: every "
+     "commit and review says \"Authored by (model)\". When ChatGPT couldn't reach GitHub, Corbin uploaded an archive "
+     "of the exact commit instead."),
+]
+ETHICS = [
+    ("A human stays accountable", "The AIs recommend; Corbin decides, accepts and merges. No AI approves its own work.",
+     "Role skills (D-054); D-051"),
+    ("Say what the AI did", "Every commit, pull request and review names the model that wrote it. This page says so too.",
+     "Builder and Reviewer skills"),
+    ("Never make things up", "No invented numbers, sources, citations or test results. Every value is labelled as "
+     "sourced, derived from sources, or an assumption.", "Builder and Reviewer skills; D-055"),
+    ("Credit the sources honestly", "Every source is listed once, marked as read, only seen cited elsewhere, or used "
+     "for background.", "D-057"),
+    ("Check independently, and admit conflicts", "A reviewer must say when it is checking wording it wrote itself. "
+     "ChatGPT did exactly that when reviewing this page.", "Reviewer skill rule 2; PR #59 review"),
+    ("Don't overclaim", "Success criteria are written before results. The official run files state that physiological "
+     "and clinical validity are not established.", "D-061; run manifests"),
+    ("Respect other people's data", "Before using a published dataset, check its licence and reuse terms.",
+     "D-061 review (D061-B02)"),
+    ("Keep mistakes on the record", "Errors and corrections, including each AI's own, stay in the history.",
+     "D-061 (Claim A, item 6)"),
+]
+LESSONS = [
+    ("Review before merging", "Stage D2 was merged before its review; the review then found two configuration bugs. "
+     "Since then every build is reviewed first.", "Q60"),
+    ("Keep the process light", "A long review protocol was replaced by one-page Builder and Reviewer skills.", "D-054"),
+    ("Block only on what matters", "Reviews separate blocking findings from notes, so the project keeps moving: “we "
+     "need to make progress not just go back and forth with everything.”", "Q58"),
+    ("Pin the whole environment", "Line endings on Windows and last-digit differences between processors tripped the "
+     "exact-reproduction checks until the environment and the comparison rules were pinned.", "D3-B04; D-062 Amendment 6"),
+    ("Know each AI's tools first", "A short pilot tested what each model could actually do with the repository.",
+     "D-051 pilot"),
+    ("Write down how you read short answers", "When an approval like “yes” could mean two things, the builder records "
+     "its reading and asks if unsure.", "Q31; §4 interpretations"),
+    ("Give each AI its own identity", "Sharing one GitHub account means authorship lives only in the text.",
+     "D-051 Amendment 3"),
+]
+IMPROVEMENTS = [
+    ("Pre-register publicly", "Post the question, methods and pass/fail criteria in a public registry before any data "
+     "is compared.", "Lesson: success criteria written first"),
+    ("Separate accounts for each AI", "Each model commits under its own signed identity, so authorship is proven by "
+     "the platform, not just stated.", "Lesson: give each AI its own identity"),
+    ("Automatic gates on every PR", "Tests, verification and a review must all pass before the merge button works.",
+     "Lessons: review before merging; pin the environment"),
+    ("Human experts in the loop", "Biomechanics and physical-therapy faculty review the science, and a statistician the "
+     "analysis, alongside the AI reviewer.", "Plan: expert reader (D-061, stage D9)"),
+    ("Measure the reviews", "Tag every finding by kind (science, numbers, data, code, wording) to learn what AI review "
+     "catches and misses.", "Plan: findings log (D-061 §5)"),
+    ("Data and ethics plans up front", "Licences checked before download; for any data from patients, consent, privacy "
+     "protection and ethics-board approval before anything else.", "Lesson: respect other people's data"),
+    ("Release citable versions", "Freeze each result with its code, data and environment so others can rerun it "
+     "years later.", "Lesson: pin the whole environment"),
+]
+
 TESTS = ("506 passed, 1 skipped (Claude's run at the Stage D5 head, recorded in PROJECT_STATE.md); ChatGPT ran 505 "
          "passed and 1 skipped at 629c6b4")
 
@@ -291,9 +385,49 @@ def muscles(d5, growth):
                             for d in c["deviations"]],
             "entry": yaml.safe_dump({first: entry}, sort_keys=False, allow_unicode=True, width=88).strip(),
             "entry_has_additions": first in added,
+            "graph": graph_of(first, entry.get("relationships", {}), {k: v.get("name", k) for k, v in raw.items()},
+                              {k: v.get("class", "") for k, v in raw.items()}),
         }
     anat = d5page.anatomy_view(d5, growth, ents)
     return out, {"total": anat["total_muscles"], "before_d5": anat["before_muscles"]}
+
+
+GRAPH_RELATIONS = ["CROSSES", "INNERVATED_BY", "ORIGINATES_FROM", "INSERTS_ON", "PART_OF"]
+
+
+def ontology_view(d5):
+    """What the knowledge map holds, counted from the module files the D5 run read (by Git blob ID): entities by
+    class, relationship links by type (relationship_additions included), and the principles the hip module states."""
+    classes, links, entities, modules = {}, {}, 0, []
+    principles = None
+    for k in d5page.MODULES:
+        doc = yaml.safe_load(pinned_text(d5["inputs"][k]))
+        head = doc.get("ontology") or doc.get("ontology_module")
+        modules.append(head.get("module") or head.get("id"))
+        principles = principles or head.get("principles")
+        for e in doc["entities"].values():
+            entities += 1
+            classes[e["class"]] = classes.get(e["class"], 0) + 1
+            for rel, targets in (e.get("relationships") or {}).items():
+                links[rel] = links.get(rel, 0) + len(targets)
+        for x in doc.get("relationship_additions") or []:
+            for rel, targets in x["add"].items():
+                links[rel] = links.get(rel, 0) + len(targets)
+    if not principles:
+        raise SystemExit("the hip module states no principles")
+    order = lambda d: dict(sorted(d.items(), key=lambda kv: (-kv[1], kv[0])))   # noqa: E731
+    return {"entities": entities, "classes": order(classes), "links": order(links), "modules": modules,
+            "principles": principles, "total_links": sum(links.values())}
+
+
+def graph_of(entity_id, rels, names, classes):
+    """The selected muscle's links in the knowledge map, with readable names (for the node-link drawing)."""
+    out = []
+    for rel in GRAPH_RELATIONS:
+        for target in rels.get(rel, []):
+            out.append({"rel": rel, "id": target, "name": names.get(target, target).replace("Right ", ""),
+                        "class": classes.get(target, "")})
+    return out
 
 
 def short_joint(name):
@@ -342,7 +476,13 @@ def records():
                "date": _git_bytes("show", "-s", "--format=%cs", c).decode().strip()} for c, s, w in STAGES]
     tree = _git_bytes("ls-tree", f"{RECORDS_COMMIT}:docs/reviews").decode().splitlines()
     review_files = [x for x in tree if x.split()[1] == "blob"]
+    branches = re.findall(r"Merge pull request #\d+ from \S+?/(\S+)", log)
+    by_model = {m: sum(1 for b in branches if f"/{m}-" in f"/{b.split('/', 1)[-1]}") for m in ("claude", "chatgpt")}
+    reviews_by_model = {m: sum(1 for x in review_files if f"_{m}_" in x.split(None, 3)[3].lower())
+                        for m in ("claude", "chatgpt")}
     return {
+        "branches_by_model": by_model, "review_branches": sum(1 for b in branches if b.startswith("reviews/")),
+        "reviews_by_model": reviews_by_model,
         "reviews": reviews,
         "catches": [{"title": t, "tag": g, "text": x, "record": p} for t, g, x, p in CATCHES],
         "decisions": decision_count(decisions),
@@ -388,6 +528,9 @@ def build_data(d5, report, assembled, growth, d3):
                    "code_files_changed": sum(len(v["code"]) for v in a2.values()), "data_commits": len(a2)},
         "predictions": predictions(report, growth, assembled),
         "checks": checks(d5), "records": records(), "validity": d5["validity"],
+        "ontology": ontology_view(d5),
+        "text": {"capabilities": CAPABILITIES, "role_reasons": ROLE_REASONS, "github": GITHUB, "ethics": ETHICS,
+                 "lessons": LESSONS, "improvements": IMPROVEMENTS},
         "manifests": {k: {"path": p, "archived_at": c, "sha256": s}
                       for k, (p, c, s) in {**{"d5": d5page.OFFICIAL["d5"], "report": d5page.OFFICIAL["report"]},
                                            **d4page.OFFICIAL, "d2": D2}.items()},
