@@ -137,6 +137,30 @@ pre.entry { margin: 0; padding: 14px; background: var(--bg); border: 1px solid v
 .verify b { display: block; font-family: var(--font-display); font-weight: 900; font-size: 34px; line-height: 1.05; color: var(--accent); font-variant-numeric: tabular-nums }
 ul.clean { margin: 0; padding-left: 20px } ul.clean li { margin: 6px 0 }
 .next { border-top: 6px solid var(--accent) }
+/* muscle explorer and face-off */
+.explore { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; align-items: start }
+@media (max-width: 900px) { .explore { grid-template-columns: 1fr } }
+.region { margin: 10px 0 4px; font-size: 14px; font-weight: 700; color: var(--ink-2) }
+.region button { font: inherit; font-size: 13px; border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0 0 0 8px; text-decoration: underline }
+.pills { display: flex; flex-wrap: wrap; gap: 6px }
+.pill { font: inherit; font-size: 14px; border: 2px solid transparent; border-radius: 999px; padding: 5px 12px; cursor: pointer; color: var(--ink); background: var(--cold); transition: background-color .15s }
+.pill.sel { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft) }
+.pill:disabled { opacity: .35; cursor: not-allowed; text-decoration: line-through }
+#act-chart { width: 100%; height: auto; display: block; cursor: crosshair }
+.mini-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; font-weight: 700; margin: 4px 0 6px }
+.mini-legend span { display: inline-flex; align-items: center; gap: 6px }
+.vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: stretch }
+.vs .or { align-self: center; font-family: var(--font-display); font-weight: 900; font-size: 26px; color: var(--muted) }
+.vs button { font: inherit; text-align: left; padding: 18px; border-radius: 16px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; min-height: 120px }
+.vs button:hover:not(:disabled) { border-color: var(--ink) }
+.vs button b { display: block; font-family: var(--font-display); font-size: 22px; line-height: 1.15 }
+.vs button small { display: block; color: var(--muted); font-size: 14px; margin-top: 4px }
+.vs button .meter { height: 14px; border-radius: 7px; background: var(--cold); margin-top: 12px; overflow: hidden; visibility: hidden }
+.vs button .meter i { display: block; height: 100% }
+.vs button.shown .meter { visibility: visible }
+.vs button.win { border-color: var(--ok); background: var(--ok-soft) } .vs button.lose { opacity: .8 }
+.score { font-family: var(--font-display); font-weight: 900; font-size: 30px }
+@media (max-width: 700px) { .vs { grid-template-columns: 1fr } .vs .or { justify-self: center } }
 .table { width: 100%; border-collapse: collapse; font-size: 16px }
 .table th, .table td { text-align: left; vertical-align: top; padding: 10px 12px; border-top: 1px solid var(--line) }
 .table th { font-size: 14px; color: var(--muted); font-weight: 700; border-top: 0 }
@@ -191,9 +215,26 @@ footer code { font-size: 12.5px; overflow-wrap: anywhere }
         <input id="scrub" type="range" min="0" value="0" aria-label="Time"><span class="small" id="time"></span></div>
       <div class="row"><span class="lbl">Body</span><div class="seg" id="bodies"></div></div>
       <div class="row"><span class="lbl">Muscles</span><div class="seg" id="sets"></div></div>
+      <div class="row"><span class="lbl">Speed</span><div class="seg" id="speeds"></div></div>
+      <div class="row"><span class="lbl">Spotlight</span><div class="seg" id="spots"></div></div>
       <div class="joints" id="joints"></div>
       <div class="panel"><h3>Highest activation right now</h3><div class="bars" id="bars"></div></div>
       <div class="panel card" id="card"></div>
+    </div>
+  </div>
+  <div class="explore">
+    <div class="panel"><h3>Explore every muscle</h3>
+      <p class="small" style="margin:0">Pick any muscle unit, grouped by where it is. Each button glows with its activation
+        right now. Click a region name to spotlight the whole group.</p>
+      <div id="picker"></div></div>
+    <div>
+      <div class="panel"><h3 id="act-title"></h3>
+        <div class="mini-legend" id="act-legend"></div>
+        <svg id="act-chart" viewBox="0 0 560 230" role="img" aria-label="Activation of the selected muscle over the squat"></svg>
+        <p class="small" id="act-note" style="margin:4px 0 0">Click the chart to jump to that moment.</p></div>
+      <div class="panel" style="margin-top:14px"><h3 id="bodies-title"></h3>
+        <div class="bars" id="body-bars"></div>
+        <p class="small" style="margin:8px 0 0">Bar: highest activation during the squat (all 43 units). Number: activation right now.</p></div>
     </div>
   </div>
 </section>
@@ -204,6 +245,14 @@ footer code { font-size: 12.5px; overflow-wrap: anywhere }
   <p class="intro">Make your guess before you look. That's not just a game: it's how good science works.</p>
   <div class="quiz" id="quiz"></div>
   <div id="reveal"></div>
+  <div class="panel" style="margin-top:26px" id="faceoff">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="font-size:26px;margin:0">Muscle face-off</h3>
+      <span><span class="small">Score </span><span class="score" id="fo-score">0 / 0</span></span></div>
+    <p style="margin:0 0 14px" id="fo-q"></p>
+    <div class="vs" id="fo-vs"></div>
+    <div class="row" style="margin-top:14px"><button class="btn" type="button" id="fo-next">Next pair</button>
+      <span id="fo-msg" style="font-weight:700"></span></div>
+  </div>
 </section>
 
 <section class="chapter wrap" id="map">
@@ -386,7 +435,7 @@ const T = DATA.t, N = T.length, BODIES = DATA.bodies;
 const GROUP = Object.fromEntries(DATA.groups.flatMap(([g, ms]) => ms.map(m => [m, g])));
 const SETS = [["14", "14"], ["16", "16"], ["43", "All 43"]];
 const BODY_LABEL = {female: "Female", male: "Male", gait2392: "Gait2392"};
-let body = "male", set = "43", i = 0, selected = "glut_max2_r", last = null;
+let body = "male", set = "43", i = 0, selected = "glut_max2_r", last = null, speed = 1, spot = "off";
 let playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 const run = () => DATA.sets[set][body];
 const geo = () => DATA.sets["43"][body];
@@ -419,6 +468,11 @@ segControl("sets", SETS, set, v => { set = v; select(selected in run().act ? sel
 const playBtn = $("play");
 const syncPlay = () => { playBtn.textContent = playing ? "Pause" : "Play"; };
 playBtn.onclick = () => { playing = !playing; syncPlay(); }; syncPlay();
+segControl("speeds", [[0.25, "¼×"], [0.5, "½×"], [1, "1×"]], speed, v => { speed = v; });
+const SPOTS = [["off", "Off"], ["muscle", "This muscle"], ["group", "Its group"]];
+const setSpot = v => { spot = v; segControl("spots", SPOTS, spot, setSpot); frame(); };
+segControl("spots", SPOTS, spot, setSpot);
+const inFocus = m => spot === "off" || (spot === "muscle" ? m === selected : GROUP[m] === GROUP[selected]);
 $("scrub").max = N - 1;
 $("scrub").addEventListener("input", e => { i = +e.target.value; playing = false; syncPlay(); frame(); });
 
@@ -438,6 +492,8 @@ function drawFigure() {
   const names = Object.keys(r.act).sort((a, b) => (r.act[a][i] + (a === selected ? 2 : 0)) - (r.act[b][i] + (b === selected ? 2 : 0)));
   for (const m of names) {
     const pts = g.paths[i][g.order.indexOf(m)].map(([x, y]) => px(x, y).join(",")).join(" "), a = r.act[m][i];
+    if (!inFocus(m)) { const ghost = el("polyline", {points: pts, fill: "none", stroke: css("--cold"), "stroke-width": 1.6, "stroke-linecap": "round", "stroke-linejoin": "round", style: "cursor:pointer"}, fig);
+      el("title", {}, ghost).textContent = DATA.names[m]; ghost.addEventListener("click", () => select(m)); continue; }
     if (m === selected) el("polyline", {points: pts, fill: "none", stroke: css("--accent"), "stroke-width": 10 + 4 * a, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.3}, fig);
     const line = el("polyline", {points: pts, fill: "none", stroke: heat(a), "stroke-width": 2.2 + 4 * a, "stroke-linecap": "round", "stroke-linejoin": "round", style: "cursor:pointer"}, fig);
     el("title", {}, line).textContent = `${DATA.names[m]}: ${Math.round(100 * a)}% activation`;
@@ -458,7 +514,7 @@ function drawBars() {
     return `<div class="bar ${m === selected ? "sel" : ""}" data-m="${m}"><div class="track"><div class="fill" style="width:${(100 * a).toFixed(1)}%;background:${heat(a)}"></div><span class="name">${esc(DATA.names[m])}</span></div><span class="pct">${Math.round(100 * a)}%</span></div>`; }).join("");
   [...$("bars").children].forEach(b => b.onclick = () => select(b.dataset.m));
 }
-function select(m) { selected = m; frame(); drawCard(); drawEntry(); }
+function select(m) { selected = m; frame(); drawCard(); drawEntry(); drawExplore(); }
 function drawCard() {
   const c = DATA.muscles[selected], r = run(), inSet = selected in r.act;
   const lumped = c.muscles.length > 1 ? `<p class="small" style="margin:6px 0 0">One modeled unit standing in for ${c.muscles.length} real muscles: ${c.muscles.map(esc).join(" and ")}.</p>` : "";
@@ -471,10 +527,10 @@ function drawCard() {
     <dt>Fact source</dt><dd>${c.sources.map(s => s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>` : esc(s.title)).join("<br>")}</dd></dl>
     ${notes}<p class="small" style="margin:10px 0 0">“Anatomy says” is from the knowledge map. “Extension” means straightening a joint; “flexion” means bending it.</p>`;
 }
-function frame() { drawFigure(); drawJoints(); drawBars(); const e = $("card-effort"); if (e) { const r = run(); e.textContent = selected in r.act ? Math.round(100 * r.act[selected][i]) + "%" : "not in this muscle set"; } }
+function frame() { drawFigure(); drawJoints(); drawBars(); updateExplore(); const e = $("card-effort"); if (e) { const r = run(); e.textContent = selected in r.act ? Math.round(100 * r.act[selected][i]) + "%" : "not in this muscle set"; } }
 function tick(ts) {
-  if (playing) { if (last === null) last = ts; const dt = (ts - last) / 1000, step = T[1] - T[0], adv = Math.floor(dt / step);
-    if (adv > 0) { i = (i + adv) % N; last = ts - (dt - adv * step) * 1000; frame(); } } else last = null;
+  if (playing) { if (last === null) last = ts; const dt = speed * (ts - last) / 1000, step = T[1] - T[0], adv = Math.floor(dt / step);
+    if (adv > 0) { i = (i + adv) % N; last = ts - (dt - adv * step) * 1000 / speed; frame(); } } else last = null;
   requestAnimationFrame(tick);
 }
 
@@ -712,6 +768,76 @@ $("improve-cards").innerHTML = srcCards(TX.improvements, "Builds on: ");
   el("text", {x: 500, y: 34, "text-anchor": "middle", "font-size": 13.5, fill: mut}, s).textContent = "Every step leaves a permanent record, as in this project";
 })();
 
+// ---------------------------------------------------------------- 1 muscle explorer
+const pickBox = $("picker");
+pickBox.innerHTML = DATA.groups.map(([g, ms]) => `<div class="region">${esc(DATA.everyday[g])} <button type="button" data-g="${esc(g)}">spotlight group</button></div>
+  <div class="pills">${ms.map(m => `<button type="button" class="pill" data-m="${m}">${esc(DATA.names[m])}</button>`).join("")}</div>`).join("");
+pickBox.querySelectorAll(".pill").forEach(b => b.onclick = () => select(b.dataset.m));
+pickBox.querySelectorAll(".region button").forEach(b => b.onclick = () => { const g = b.dataset.g, m = DATA.groups.find(x => x[0] === g)[1].find(x => x in run().act);
+  if (m) { selected = m; setSpot("group"); select(m); } });
+const SET_STYLE = {"14": ["--muted", 2, "6 5", "14 units"], "16": ["--accent", 2, "", "16 units"], "43": ["--hot", 3.5, "", "all 43 units"]};
+const AX = {W: 560, H: 230, L: 42, R: 12, T: 22, B: 34};
+const ax = t => AX.L + (AX.W - AX.L - AX.R) * t / T[N - 1], ay = v => AX.T + (AX.H - AX.T - AX.B) * (1 - v);
+let playhead = null;
+function drawExplore() {
+  const svg = $("act-chart"), name = DATA.names[selected]; svg.replaceChildren();
+  $("act-title").textContent = `${name}: activation over the whole squat (${BODY_LABEL[body]} body)`;
+  for (let v = 0; v <= 1.0001; v += 0.25) { el("line", {x1: AX.L, x2: AX.W - AX.R, y1: ay(v), y2: ay(v), stroke: css("--line")}, svg);
+    el("text", {x: AX.L - 6, y: ay(v) + 4, "text-anchor": "end", "font-size": 11.5, fill: css("--muted")}, svg).textContent = `${v * 100}%`; }
+  for (let t = 0; t <= T[N - 1] + 1e-9; t += 0.5) el("text", {x: ax(t), y: AX.H - AX.B + 16, "text-anchor": "middle", "font-size": 11.5, fill: css("--muted")}, svg).textContent = t.toFixed(1) + " s";
+  el("line", {x1: ax(T[B]), x2: ax(T[B]), y1: AX.T, y2: AX.H - AX.B, stroke: css("--line"), "stroke-dasharray": "3 4"}, svg);
+  el("text", {x: ax(T[B]), y: AX.T - 8, "text-anchor": "middle", "font-size": 11.5, fill: css("--muted")}, svg).textContent = "bottom of squat";
+  const shown = [];
+  for (const k of ["14", "16", "43"]) { const a = DATA.sets[k][body].act[selected]; if (!a) continue; shown.push(k);
+    const [c, w, dash] = SET_STYLE[k];
+    el("polyline", {points: a.map((v, n) => `${ax(T[n]).toFixed(1)},${ay(v).toFixed(1)}`).join(" "), fill: "none", stroke: css(c), "stroke-width": w, "stroke-dasharray": dash, "stroke-linejoin": "round"}, svg); }
+  playhead = el("line", {x1: 0, x2: 0, y1: AX.T, y2: AX.H - AX.B, stroke: css("--ink"), "stroke-width": 1.5}, svg);
+  $("act-legend").innerHTML = shown.map(k => { const [c, , dash, label] = SET_STYLE[k]; return `<span><i style="display:inline-block;width:24px;border-top:3px ${dash ? "dashed" : "solid"} var(${c})"></i>${label}</span>`; }).join("");
+  $("act-note").textContent = (shown.length < 3 ? `Only in the ${shown.map(k => SET_STYLE[k][3]).join(" and ")} set${shown.length > 1 ? "s" : ""}: this muscle unit was added in a later stage. ` : "") + "Click the chart to jump to that moment.";
+  $("bodies-title").textContent = `${name} in the three bodies`;
+  pickBox.querySelectorAll(".pill").forEach(b => b.classList.toggle("sel", b.dataset.m === selected));
+  updateExplore();
+}
+function updateExplore() {
+  if (playhead) { const x = ax(T[i]); playhead.setAttribute("x1", x); playhead.setAttribute("x2", x); }
+  const r = run();
+  pickBox.querySelectorAll(".pill").forEach(b => { const a = r.act[b.dataset.m]; b.disabled = !a;
+    b.style.background = a ? heat(a[i]) : ""; b.style.color = a && a[i] > 0.55 ? "#fff" : ""; b.title = a ? `${Math.round(100 * a[i])}% activation` : "not in this muscle set"; });
+  $("body-bars").innerHTML = BODIES.map(bd => { const a = DATA.sets["43"][bd].act[selected], peak = Math.max(...a), now = a[i];
+    return `<div class="bar" style="cursor:default"><div class="track"><div class="fill" style="width:${(100 * peak).toFixed(1)}%;background:${heat(peak)}"></div><span class="name">${esc(BODY_LABEL[bd])}: peak ${Math.round(100 * peak)}%</span></div><span class="pct">${Math.round(100 * now)}%</span></div>`; }).join("");
+}
+$("act-chart").addEventListener("click", ev => { const box = $("act-chart").getBoundingClientRect();
+  const x = (ev.clientX - box.left) / box.width * AX.W, t = (x - AX.L) / (AX.W - AX.L - AX.R) * T[N - 1];
+  i = Math.max(0, Math.min(N - 1, Math.round(t / (T[1] - T[0])))); playing = false; syncPlay(); frame(); });
+
+// ---------------------------------------------------------------- 2 muscle face-off
+let foScore = 0, foTotal = 0, foPair = null, foAnswered = false;
+function newPair() {
+  const a = DATA.sets["43"][body].act, ms = Object.keys(a);
+  for (let tries = 0; tries < 500; tries++) {
+    const x = ms[Math.floor(Math.random() * ms.length)], y = ms[Math.floor(Math.random() * ms.length)];
+    if (x !== y && GROUP[x] !== GROUP[y] && Math.abs(a[x][B] - a[y][B]) >= 0.15 && Math.max(a[x][B], a[y][B]) >= 0.2) { foPair = [x, y]; break; }
+  }
+  foAnswered = false; $("fo-msg").textContent = "";
+  $("fo-q").innerHTML = `At the bottom of the squat (${T[B].toFixed(1)} s, ${BODY_LABEL[body].toLowerCase()} body), which muscle unit works harder? Tap one.`;
+  $("fo-vs").innerHTML = foPair.map((m, k) => `${k ? '<div class="or">vs</div>' : ""}<button type="button" data-m="${m}"><b>${esc(DATA.names[m])}</b><small>${esc(DATA.everyday[GROUP[m]])} · ${esc(DATA.muscles[m].does.slice(0, 2).join(", ") || "")}</small><div class="meter"><i></i></div></button>`).join("");
+  $("fo-vs").querySelectorAll("button").forEach(b => b.onclick = () => answer(b.dataset.m));
+}
+function answer(pick) {
+  if (foAnswered) return; foAnswered = true; foTotal++;
+  const a = DATA.sets["43"][body].act, win = a[foPair[0]][B] > a[foPair[1]][B] ? foPair[0] : foPair[1];
+  if (pick === win) foScore++;
+  $("fo-score").textContent = `${foScore} / ${foTotal}`;
+  $("fo-vs").querySelectorAll("button").forEach(b => { const m = b.dataset.m, v = a[m][B];
+    b.classList.add("shown", m === win ? "win" : "lose"); b.disabled = true;
+    const bar = b.querySelector(".meter i"); bar.style.width = `${(100 * v).toFixed(1)}%`; bar.style.background = heat(v);
+    b.querySelector("b").textContent = `${DATA.names[m]}: ${Math.round(100 * v)}%`; });
+  $("fo-msg").innerHTML = `${pick === win ? "Correct!" : "Not this time."} <a href="#meet" id="fo-see">See ${esc(DATA.names[win])} on the model</a>`;
+  $("fo-see").onclick = () => { i = B; playing = false; syncPlay(); select(win); };
+}
+$("fo-next").onclick = newPair;
+
+newPair(); drawExplore();
 frame(); drawCard(); drawEntry(); drawKnee(); drawKneeDiagram(); requestAnimationFrame(tick);
 </script>
 </body>
