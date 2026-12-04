@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building a Leg from Facts · Independent Study overview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* General-audience overview (high-school math and science day). Built for a projector: large type, high contrast,
+   light by default. Same data discipline as the stage pages: every number comes from DATA. */
+:root {
+  --bg: #f6f4ef; --surface: #ffffff; --ink: #121a21; --ink-2: #3f4b55; --muted: #6a7680; --line: #e1ddd3;
+  --accent: #0b5fa5; --accent-soft: #e2eef8; --hot: #e0441b; --warm: #f2a33a; --cold: #d9dee2;
+  --ok: #17824a; --ok-soft: #e1f3e8; --amend: #b86a00; --amend-soft: #fdf0dc;
+  --ankle: #2a78d6; --knee: #e0441b; --hip: #17a374; --bone: #9aa7b0; --ground: #8a949b;
+  --claude: #c8643b; --chatgpt: #10a37f; --human: #0b5fa5;
+  --font-display: "Archivo", "Arial Black", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #0f1418; --surface: #171e24; --ink: #eef2f4; --ink-2: #b6c1c8; --muted: #8a979f; --line: #27313a;
+  --accent: #6db3e8; --accent-soft: #16283a; --cold: #36424b; --ok: #4cc58a; --ok-soft: #133024;
+  --amend: #f0a63d; --amend-soft: #3a2a12; --bone: #5d6c76; --ground: #6c7880; color-scheme: dark } }
+* { box-sizing: border-box }
+html { scroll-behavior: smooth; scroll-padding-top: 60px }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 18px; line-height: 1.55 }
+a { color: var(--accent) }
+code, pre { font-family: var(--font-data) }
+code { overflow-wrap: anywhere }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 max(18px, env(safe-area-inset-left, 0px)) }
+nav.top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line) }
+nav.top .wrap { display: flex; gap: 6px 20px; align-items: center; overflow-x: auto; scrollbar-width: none; padding-block: 10px }
+nav.top b { font-family: var(--font-display); font-weight: 900; font-size: 15px; white-space: nowrap; margin-right: 8px }
+nav.top a { font-size: 14.5px; color: var(--ink-2); text-decoration: none; white-space: nowrap }
+nav.top a:hover { color: var(--ink) }
+
+header.hero { padding-block: 56px 18px }
+.kicker { font-family: var(--font-data); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--hot); font-weight: 500 }
+h1 { font-family: var(--font-display); font-weight: 900; font-size: clamp(40px, 7vw, 84px); line-height: .98; letter-spacing: -.025em; margin: 10px 0 18px; max-width: 14ch; text-wrap: balance }
+h1 em { font-style: normal; color: var(--hot) }
+.lede { font-size: clamp(19px, 2.1vw, 23px); color: var(--ink-2); max-width: 60ch; margin: 0 }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 30px }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px }
+.stat b { display: block; font-family: var(--font-display); font-weight: 900; font-size: 44px; line-height: 1; font-variant-numeric: tabular-nums }
+.stat span { display: block; margin-top: 6px; font-size: 15px; color: var(--ink-2); line-height: 1.35 }
+.stat.hot b { color: var(--hot) } .stat.ok b { color: var(--ok) } .stat.blue b { color: var(--accent) }
+
+section.chapter { padding-block: 64px 10px }
+.chap-num { font-family: var(--font-data); font-size: 13px; letter-spacing: .1em; color: var(--accent); text-transform: uppercase }
+h2 { font-family: var(--font-display); font-weight: 900; font-size: clamp(30px, 4.4vw, 50px); line-height: 1.02; letter-spacing: -.02em; margin: 8px 0 12px; max-width: 22ch; text-wrap: balance }
+.intro { color: var(--ink-2); max-width: 66ch; margin: 0 0 24px; font-size: 19.5px }
+h3 { font-family: var(--font-display); font-weight: 800; font-size: 21px; margin: 0 0 8px; line-height: 1.2 }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; min-width: 0 }
+.small { font-size: 14.5px; color: var(--muted) }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px }
+@media (max-width: 900px) { .grid2, .grid3 { grid-template-columns: 1fr } }
+
+/* stage */
+.stage { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; align-items: start }
+@media (max-width: 900px) { .stage { grid-template-columns: 1fr } }
+#figure { width: 100%; height: auto; display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 16px }
+.controls { display: grid; gap: 12px }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.row .lbl { font-size: 14px; color: var(--muted); min-width: 64px }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--surface) }
+.seg button { font: inherit; font-size: 15px; border: 0; background: transparent; color: var(--ink-2); padding: 8px 14px; cursor: pointer }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg) }
+.btn { font: inherit; font-weight: 700; font-size: 16px; border: 0; border-radius: 999px; padding: 10px 20px; background: var(--hot); color: #fff; cursor: pointer }
+.btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--ink) }
+input[type=range] { flex: 1; min-width: 140px; accent-color: var(--hot) }
+.joints { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px }
+.joint { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; font-size: 14px; color: var(--muted) }
+.joint b { display: block; font-family: var(--font-display); font-size: 24px; color: var(--ink); font-variant-numeric: tabular-nums }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: 1px }
+.bars { display: grid; gap: 6px }
+.bar { display: grid; grid-template-columns: 1fr 64px; gap: 10px; align-items: center; font-size: 15px; cursor: pointer; border-radius: 8px; padding: 3px 6px }
+.bar:hover, .bar.sel { background: var(--accent-soft) }
+.bar .track { position: relative; height: 26px; border-radius: 6px; background: var(--cold); overflow: hidden }
+.bar .fill { position: absolute; inset: 0 auto 0 0; border-radius: 6px }
+.bar .name { position: absolute; left: 10px; top: 2px; font-weight: 700; color: var(--ink); white-space: nowrap }
+.bar .pct { font-family: var(--font-data); text-align: right; font-variant-numeric: tabular-nums }
+.legend-grad { height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--cold), var(--warm), var(--hot)); margin: 4px 0 2px }
+.legend-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted) }
+.card dl { display: grid; grid-template-columns: 110px 1fr; gap: 4px 12px; margin: 10px 0 0; font-size: 16px }
+.card dt { color: var(--muted) } .card dd { margin: 0 }
+.tag { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin: 0 4px 4px 0 }
+.tag.hot { background: color-mix(in srgb, var(--hot) 14%, transparent); color: var(--hot) }
+
+/* quiz */
+.quiz { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px }
+@media (max-width: 900px) { .quiz { grid-template-columns: 1fr 1fr } }
+.quiz button { font: inherit; font-size: 18px; font-weight: 700; text-align: left; padding: 18px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; min-height: 96px }
+.quiz button small { display: block; font-weight: 400; font-size: 14px; color: var(--muted); margin-top: 4px }
+.quiz button:hover { border-color: var(--ink) }
+.quiz button.right { border-color: var(--ok); background: var(--ok-soft) }
+.quiz button.wrong { border-color: var(--hot); opacity: .75 }
+#reveal { margin-top: 18px } #reveal .grid2 { align-items: start }
+.pred { display: grid; grid-template-columns: 110px 1fr 120px; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line) }
+.pred:first-child { border-top: 0 }
+.chip { display: inline-block; font-weight: 700; font-size: 14px; padding: 4px 12px; border-radius: 999px; text-align: center }
+.chip.ok { background: var(--ok-soft); color: var(--ok) } .chip.no { background: var(--amend-soft); color: var(--amend) }
+@media (max-width: 700px) { .pred { grid-template-columns: 1fr } }
+
+/* pipeline */
+.pipe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; align-items: stretch }
+.pipe .step { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-right: 26px }
+.pipe .step:last-child { margin-right: 0 }
+.pipe .step:not(:last-child)::after { content: "→"; position: absolute; right: -25px; top: 50%; transform: translateY(-50%); font-size: 26px; color: var(--muted); font-weight: 700 }
+.pipe .num { font-family: var(--font-display); font-weight: 900; font-size: 34px; color: var(--hot); line-height: 1 }
+@media (max-width: 900px) { .pipe { grid-template-columns: 1fr } .pipe .step { margin: 0 0 26px } .pipe .step:not(:last-child)::after { content: "↓"; right: 50%; top: auto; bottom: -30px; transform: none } }
+pre.entry { margin: 0; padding: 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; font-size: 13.5px; line-height: 1.45; overflow: auto; max-height: 380px }
+.big3 { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; font-family: var(--font-display); font-weight: 900 }
+.big3 b { font-size: 54px; line-height: 1 } .big3 span { font-size: 28px; color: var(--muted) }
+.callout { border-left: 5px solid var(--hot); background: var(--surface); border-radius: 0 12px 12px 0; padding: 14px 18px; margin-top: 16px }
+
+/* mystery */
+.clues { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 18px }
+@media (max-width: 900px) { .clues { grid-template-columns: 1fr } }
+.clue { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; font-size: 16px }
+.clue .k { font-family: var(--font-data); font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--hot) }
+#knee-chart, #knee-diagram { width: 100%; height: auto; display: block }
+
+/* AI */
+.flow { width: 100%; height: auto; display: block }
+.ladder { display: grid; gap: 10px }
+.lad { display: grid; grid-template-columns: 220px 1fr; gap: 12px; align-items: center }
+@media (max-width: 700px) { .lad { grid-template-columns: 1fr } }
+.lad .cells { display: flex; flex-wrap: wrap; gap: 5px }
+.cell { font-family: var(--font-data); font-size: 12.5px; font-weight: 500; padding: 5px 8px; border-radius: 6px; text-decoration: none }
+.cell.AGREE { background: var(--ok-soft); color: var(--ok) } .cell.AMEND { background: var(--amend-soft); color: var(--amend) } .cell.DISAGREE { background: var(--hot); color: #fff }
+.catch { display: grid; gap: 6px }
+.catch .tag { justify-self: start }
+.verify b { display: block; font-family: var(--font-display); font-weight: 900; font-size: 34px; line-height: 1.05; color: var(--accent); font-variant-numeric: tabular-nums }
+ul.clean { margin: 0; padding-left: 20px } ul.clean li { margin: 6px 0 }
+.next { border-top: 6px solid var(--accent) }
+.table { width: 100%; border-collapse: collapse; font-size: 16px }
+.table th, .table td { text-align: left; vertical-align: top; padding: 10px 12px; border-top: 1px solid var(--line) }
+.table th { font-size: 14px; color: var(--muted); font-weight: 700; border-top: 0 }
+.table td:first-child { font-weight: 700 }
+.table .src { font-size: 13px; color: var(--muted); white-space: nowrap }
+.scroll-x { overflow-x: auto }
+.who { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; margin-right: 6px }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px }
+.cards .panel p { margin: 0; font-size: 16px }
+.cards .panel .src { display: block; margin-top: 8px; font-size: 13px; color: var(--muted); font-family: var(--font-data) }
+.def { font-size: 21px; line-height: 1.5; max-width: 70ch }
+.def b { color: var(--accent) }
+.three { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0 }
+@media (max-width: 900px) { .three { grid-template-columns: 1fr 1fr } }
+.three .stat b { font-size: 38px }
+#graph, #gitgraph, #bigflow { width: 100%; height: auto; display: block }
+.proposal { display: inline-block; font-family: var(--font-data); font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: var(--amend-soft); color: var(--amend); font-weight: 500 }
+footer { padding-block: 60px 40px; color: var(--muted); font-size: 14px }
+footer code { font-size: 12.5px; overflow-wrap: anywhere }
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Sections"><div class="wrap">
+  <b>Building a leg from facts</b>
+  <a href="#meet">The model</a><a href="#predict">Predict</a><a href="#map">Knowledge map</a>
+  <a href="#mystery">The knee mystery</a><a href="#ai">Two AIs + a human</a><a href="#github">GitHub</a><a href="#ethics">Ethics</a><a href="#limits">Limits</a><a href="#next">What's next</a><a href="#lessons">Lessons</a>
+</div></nav>
+
+<header class="hero wrap">
+  <div class="kicker">Independent Study · Biomechanics · AI-assisted research</div>
+  <h1>Can you build a <em>human leg</em> out of facts?</h1>
+  <p class="lede">A student project turning anatomy facts into a computer model of the leg doing a squat: one step
+    toward a “digital twin” that physical therapists could tune someday. The code was written and checked by two AI
+    models that check each other, with a human making every decision.</p>
+  <div class="stats" id="stats"></div>
+</header>
+
+<section class="chapter wrap" id="meet">
+  <div class="chap-num">1 · Meet the model</div>
+  <h2>Squat along. Every coloured line is a modeled muscle.</h2>
+  <p class="intro">The squat motion is given to the model. For every moment, the computer works out how strongly each
+    of the 43 modeled muscle units on one leg must be activated to supply the joint torques the motion needs. Hotter
+    colours and thicker lines mean higher <b>activation</b> (0% relaxed, 100% maximum). <b>Click any muscle</b> to see what it is.</p>
+  <div class="stage">
+    <div>
+      <svg id="figure" viewBox="40 30 330 390" role="img" aria-label="Stick figure squatting with coloured muscle lines"></svg>
+      <div class="legend-grad" aria-hidden="true"></div>
+      <div class="legend-row"><span>relaxed (0%)</span><span>model activation</span><span>maximum (100%)</span></div>
+    </div>
+    <div class="controls">
+      <div class="row"><button class="btn" id="play" type="button">Pause</button>
+        <input id="scrub" type="range" min="0" value="0" aria-label="Time"><span class="small" id="time"></span></div>
+      <div class="row"><span class="lbl">Body</span><div class="seg" id="bodies"></div></div>
+      <div class="row"><span class="lbl">Muscles</span><div class="seg" id="sets"></div></div>
+      <div class="joints" id="joints"></div>
+      <div class="panel"><h3>Highest activation right now</h3><div class="bars" id="bars"></div></div>
+      <div class="panel card" id="card"></div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter wrap" id="predict">
+  <div class="chap-num">2 · Your turn</div>
+  <h2>Predict first: at the bottom of the squat, which muscles work hardest?</h2>
+  <p class="intro">Make your guess before you look. That's not just a game: it's how good science works.</p>
+  <div class="quiz" id="quiz"></div>
+  <div id="reveal"></div>
+</section>
+
+<section class="chapter wrap" id="map">
+  <div class="chap-num">3 · From a textbook to a moving leg</div>
+  <h2>The computer doesn't “know” anatomy. It reads it from a knowledge map.</h2>
+  <p class="intro">Most simulations write the anatomy straight into the code. Here the facts live in a separate
+    <b>knowledge map</b> (scientists call it an <i>ontology</i>): every muscle, the joints it crosses, its nerve, and the
+    source of each fact. General-purpose code reads the map and builds the model.</p>
+  <div class="panel">
+    <h3>So what is an ontology?</h3>
+    <p class="def">An <b>ontology</b> is a precise, written-down map of what exists in a field and how those things relate.
+      It has three parts: <b>classes</b> (the kinds of things: muscle, bone, joint, nerve), <b>entities</b> (each individual
+      thing, with a permanent ID such as <code>LB:MUS:TENSOR_FASCIAE_LATAE_R</code>), and <b>relationships</b> drawn from a
+      fixed vocabulary (a muscle <code>CROSSES</code> a joint, is <code>INNERVATED_BY</code> a nerve). Each fact carries
+      its source. Because it is exact and machine-readable, a computer can build from it and check it, not just a person read it.</p>
+    <div class="three" id="onto-stats"></div>
+    <p class="small" id="onto-layers" style="margin:0"></p>
+  </div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="panel"><h3 id="graph-title"></h3><p class="small" style="margin:0 0 6px">The selected muscle's links in the map. Click a muscle in the figure above to redraw it.</p>
+      <svg id="graph" viewBox="0 0 560 380" role="img" aria-label="Knowledge-map links of the selected muscle"></svg></div>
+    <div class="panel"><h3>The rules the map follows</h3><p class="small" style="margin:0 0 8px">Written into the ontology file itself:</p><ul class="clean" id="principles"></ul></div>
+  </div>
+  <h3 style="margin:26px 0 12px;font-size:26px">Why an ontology is worth it for this project</h3>
+  <div class="cards" id="onto-benefits" style="margin-bottom:22px"></div>
+  <div class="pipe" id="pipe"></div>
+  <div class="grid2" style="margin-top:22px">
+    <div class="panel"><h3 id="entry-title"></h3><p class="small" id="entry-note" style="margin:0 0 10px"></p><pre class="entry" id="entry"></pre></div>
+    <div class="panel"><h3>Grow the model without touching the code</h3>
+      <p style="margin:0 0 12px">To add muscles, we added facts to the map, not code.</p>
+      <div class="big3" id="growth"></div>
+      <p class="small" id="growth-note"></p>
+      <div class="callout"><b>The map checks the model, too.</b> Because anatomy and model are separate, each can check
+        the other. A check found that four thigh muscles (on both legs) were missing their link to the knee, a gap in
+        the facts that nobody had noticed. It was fixed in Stage D4.</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter wrap" id="mystery">
+  <div class="chap-num">4 · A real result: the knee mystery</div>
+  <h2>When the model said “I can't do this,” we treated it like a clue.</h2>
+  <p class="intro">At each moment, the computer looks for the muscle activations that make the <b>largest gap</b>
+    between the torque a joint needs and what the muscles supply as small as possible. That smallest-possible gap is the
+    “missing torque”. Zero means the model's muscles can supply every joint torque the squat needs at that moment.</p>
+  <div class="clues" id="clues"></div>
+  <div class="grid2">
+    <div class="panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Missing torque over the squat</h3><div class="seg" id="knee-bodies"></div></div>
+      <div id="knee-legend" style="margin:10px 0 4px"></div><svg id="knee-chart" viewBox="0 0 560 300" role="img" aria-label="Reserve torque over time for hinge and moving knee"></svg>
+      <p class="small" id="knee-note" style="margin:6px 0 0"></p></div>
+    <div class="panel"><h3>Why a knee isn't a hinge (sketch)</h3>
+      <svg id="knee-diagram" viewBox="0 0 520 300" role="img" aria-label="Schematic: a pin hinge compared with a knee whose contact point rolls and slides"></svg>
+      <p class="small" style="margin:6px 0 0">The biology behind the idea, not to scale. In a real knee the thigh bone's rounded end rolls and
+        slides on the shin bone as it bends, so the joint's centre moves, which changes the thigh muscles' leverage. The model doesn't
+        simulate the rolling contact: it uses OpenSim's moving-centre knee, whose centre shifts with the bend angle.</p></div>
+  </div>
+</section>
+
+<section class="chapter wrap" id="ai">
+  <div class="chap-num">5 · How AI helped do the science</div>
+  <h2>Two AIs that check each other, and one human who decides.</h2>
+  <p class="intro">AI can write code and analysis fast, but it can also be confidently wrong. So no AI gets to grade its
+    own work. One model <b>builds</b>, the other <b>reviews</b> (and the roles can swap), and the student reads both and
+    makes every decision. Every decision and every review is written down.</p>
+  <div class="grid2">
+    <div class="panel"><svg class="flow" id="flow" viewBox="0 0 520 345" role="img" aria-label="Builder, reviewer and human decision loop"></svg></div>
+    <div class="panel"><h3>House rules for the AIs</h3><ul class="clean">
+      <li><b>Never invent anything:</b> no made-up numbers, sources or test results. Every number is sourced or labelled as an assumption.</li>
+      <li><b>No grading your own homework.</b> The other model reviews, and only the student accepts and merges.</li>
+      <li><b>Predictions before results.</b> What counts as success is written down before the run.</li>
+      <li><b>Mistakes stay on the record,</b> including each AI's own, with the fix.</li>
+      <li><b>Tests aren't science.</b> Passing tests means the code does what it says, not that the biology is right.</li>
+    </ul></div>
+  </div>
+  <h3 style="margin:28px 0 6px;font-size:26px">Who does what, and why</h3>
+  <p class="intro" style="margin-bottom:14px">Claude has been the builder and ChatGPT the reviewer since Phase C. There was no
+    single reason: four things together made this split work.</p>
+  <div class="cards" id="reasons"></div>
+  <div class="panel" style="margin-top:16px"><h3>What each AI could actually do</h3>
+    <p class="small" style="margin:0 0 8px">As tested and recorded during the project. These tools change quickly, so a capability check came first.</p>
+    <div class="scroll-x"><table class="table" id="caps"></table></div>
+    <p class="small" id="both" style="margin:10px 0 0"></p></div>
+  <div class="panel" style="margin-top:18px"><h3 id="ladder-title"></h3>
+    <p class="small" style="margin:0 0 12px" id="ladder-note"></p><div class="ladder" id="ladder"></div></div>
+  <h3 style="margin:28px 0 12px;font-size:26px">What the reviewer caught</h3>
+  <div class="grid3" id="catches"></div>
+  <h3 style="margin:28px 0 12px;font-size:26px">How we checked the calculations</h3>
+  <div class="grid3" id="verify"></div>
+</section>
+
+<section class="chapter wrap" id="github">
+  <div class="chap-num">6 · Where the AIs meet</div>
+  <h2>GitHub: one shared, permanent lab notebook.</h2>
+  <p class="intro">The two AIs never talk to each other directly. They work in different apps, with different tools. What
+    connects them is <b>GitHub</b>, a website that stores code with its complete history. Every change, review and
+    decision goes through it. Every handoff names the exact commit, and the other AI checks that same commit, from the
+    repository or from a matching archive, so nothing is lost or quietly changed.</p>
+  <div class="panel"><h3>One real round trip: building Stage D5</h3>
+    <svg id="gitgraph" viewBox="0 0 980 300" role="img" aria-label="Branch diagram: build branch, review branch, merges into main"></svg>
+    <p class="small" style="margin:4px 0 0">Simplified. Branch names, commits and pull-request numbers are the real ones. ChatGPT re-reviewed the fix (AGREE at 5e99008) before Corbin merged both; that re-review record came into the repository with the next records update (PR #57).</p></div>
+  <div class="three" id="gh-stats" style="margin-top:16px"></div>
+  <div class="cards" id="gh-cards"></div>
+</section>
+
+<section class="chapter wrap" id="ethics">
+  <div class="chap-num">7 · Ethical AI for science</div>
+  <h2>Fast is easy. Trustworthy takes rules.</h2>
+  <p class="intro">AI can produce code, analysis and confident-sounding text in seconds, and some of it will be wrong.
+    Science only works if people can trust and check results, so the project runs on rules written down before the work
+    started. Each one below is something the project actually does, with the record that shows it.</p>
+  <div class="cards" id="ethics-cards"></div>
+  <div class="callout"><b>Looking ahead (our view, not yet a project decision).</b> Our body models use published
+    measurements from human studies. The squat motion was designed for the demo. We have yet to compare it with measured
+    squats or use individual patient data. Before patient data is ever used, for example to personalize the model for a physical therapy patient, it
+    would need informed consent, privacy protection and approval from an ethics board. And no result here is medical
+    advice: the project's own records say clinical validity is not established.</div>
+</section>
+
+<section class="chapter wrap" id="limits">
+  <div class="chap-num">8 · Honest limits</div>
+  <h2>What this model can't do yet.</h2>
+  <p class="intro">Saying what a model can't do is part of doing science honestly. These are the open problems.</p>
+  <div class="grid2">
+    <div class="panel"><ul class="clean">
+      <li><b>Not yet checked against real people.</b> The squat motion is designed, not measured, so the model is <b>not validated</b>.</li>
+      <li><b>Flat and one-legged.</b> The model moves only in a side view (2D), one leg carries half the body, and the lower back is locked.</li>
+      <li><b>Simplified muscles.</b> Tendons don't stretch and muscles have no passive springiness yet.</li>
+    </ul></div>
+    <div class="panel"><ul class="clean">
+      <li><b>It works backwards.</b> We give it the motion and it works out the muscles. It can't yet perform a squat on its own.</li>
+      <li><b>Some body measurements are provisional</b> and still being checked against their original paper.</li>
+      <li id="validity"></li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="chapter wrap" id="next">
+  <div class="chap-num">9 · What's next</div>
+  <h2>From a designed squat to real people, and beyond.</h2>
+  <div class="grid3">
+    <div class="panel next"><span class="tag">Proposed, not started</span><h3>Compare with real squats</h3><p style="margin:0">A <a href="https://doi.org/10.1038/s41597-023-02840-6" target="_blank" rel="noopener">published dataset</a> has 12 adults doing squats with a 25 lb weight,
+      recorded with motion capture, force plates and muscle-activity sensors. The pass/fail rules would be written down <b>before</b> any comparison.</p></div>
+    <div class="panel next"><span class="tag">Proposed</span><h3>Let the model squat by itself</h3><p style="margin:0">Add muscle dynamics and a feedback
+      controller, so the model performs the squat itself. This is where control theory (the math behind cruise control and autopilots) comes in.</p></div>
+    <div class="panel next"><span class="tag">Later</span><h3>3D, more motions, then the clinic</h3><p style="margin:0">One body model running many
+      motions, then in 3D. Later, physical therapy uses: model a weak or injured muscle and see how the body compensates.</p></div>
+  </div>
+  <div class="callout" style="margin-top:22px;font-size:20px"><b>Want to do this?</b> It takes calculus and physics
+    (Newton's laws, torque), biology (anatomy), coding, and the habit of checking your own work, especially when an AI helps you write it.</div>
+</section>
+
+<section class="chapter wrap" id="lessons">
+  <div class="chap-num">10 · Scaling up</div>
+  <h2>What we learned, and how a bigger study would run.</h2>
+  <p class="intro">This project is a proof of concept: one student, two AIs, one squat. A larger research project, with
+    more people, real patient data and results others will rely on, needs a sturdier version of the same workflow. These
+    lessons come straight from what went wrong or worked here.</p>
+  <h3 style="margin:8px 0 12px;font-size:26px">Lessons learned</h3>
+  <div class="cards" id="lesson-cards"></div>
+  <h3 style="margin:30px 0 6px;font-size:26px">A stronger workflow for a bigger study <span class="proposal">Proposal</span></h3>
+  <p class="small" style="margin:0 0 12px">Our suggestion for future work, not something this project has done or decided.</p>
+  <div class="panel"><svg id="bigflow" viewBox="0 0 1000 250" role="img" aria-label="Proposed research workflow from question to public release"></svg></div>
+  <div class="cards" id="improve-cards" style="margin-top:16px"></div>
+  <div class="callout" style="margin-top:22px;font-size:20px"><b>The takeaway.</b> The AIs made the work fast. The
+    checking (a second AI, written rules, exact versions, and a human who decides) is what made it trustworthy. A
+    bigger study keeps that pattern and adds more humans, more automation, and openness from the start.</div>
+</section>
+
+<footer class="wrap" id="prov"></footer>
+
+<script>
+const DATA = __DATA__;
+const JOINTS = [["ankle", "Ankle"], ["knee", "Knee"], ["hip", "Hip"]];
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+const T = DATA.t, N = T.length, BODIES = DATA.bodies;
+const GROUP = Object.fromEntries(DATA.groups.flatMap(([g, ms]) => ms.map(m => [m, g])));
+const SETS = [["14", "14"], ["16", "16"], ["43", "All 43"]];
+const BODY_LABEL = {female: "Female", male: "Male", gait2392: "Gait2392"};
+let body = "male", set = "43", i = 0, selected = "glut_max2_r", last = null;
+let playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+const run = () => DATA.sets[set][body];
+const geo = () => DATA.sets["43"][body];
+const fmt = (v, d = 0) => (v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+function sci(v) { const e = Math.floor(Math.log10(Math.abs(v))); return `${(v / 10 ** e).toFixed(1)} × 10<sup>${e}</sup>`; }
+function lerp(a, b, t) { return a.map((v, k) => Math.round(v + (b[k] - v) * t)); }
+function hex(c) { c = c.replace("#", ""); return [0, 2, 4].map(k => parseInt(c.slice(k, k + 2), 16)); }
+function heat(a) { const t = Math.max(0, Math.min(1, a)); const c0 = hex(css("--cold")), c1 = hex(css("--warm")), c2 = hex(css("--hot"));
+  return `rgb(${(t < .5 ? lerp(c0, c1, t * 2) : lerp(c1, c2, (t - .5) * 2)).join(",")})`; }
+
+// ---------------------------------------------------------------- hero stats
+const R = DATA.records, G = DATA.growth, P = DATA.predictions;
+const nReviews = R.reviews.reduce((n, s) => n + s.items.length, 0);
+$("stats").innerHTML = [
+  [DATA.anatomy.total, "muscles in the knowledge map (both legs)", "blue"],
+  [Object.keys(DATA.sets["43"].male.act).length, "modeled muscle units on one leg in the simulation", "hot"],
+  [G.code_files_changed, `simulation code files changed to add the last ${G.added_d5} muscle units`, "ok"],
+  [`${P.filter(p => p.outcome === "supported").length} / ${P.length}`, "predictions, written down beforehand, that held up", "ok"],
+  [nReviews, "ChatGPT reviews of the squat work through Stage D5, all on the record", ""],
+].map(([b, s, c]) => `<div class="stat ${c}"><b>${b}</b><span>${s}</span></div>`).join("");
+
+// ---------------------------------------------------------------- controls
+function segControl(id, items, current, onPick) {
+  const box = $(id); box.replaceChildren();
+  items.forEach(([v, label]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.setAttribute("aria-pressed", v === current);
+    b.onclick = () => { [...box.children].forEach(x => x.setAttribute("aria-pressed", x === b)); onPick(v); }; box.appendChild(b); });
+}
+segControl("bodies", BODIES.map(b => [b, BODY_LABEL[b]]), body, v => { body = v; select(selected); });
+segControl("sets", SETS, set, v => { set = v; select(selected in run().act ? selected : "vas_lat_r"); });
+const playBtn = $("play");
+const syncPlay = () => { playBtn.textContent = playing ? "Pause" : "Play"; };
+playBtn.onclick = () => { playing = !playing; syncPlay(); }; syncPlay();
+$("scrub").max = N - 1;
+$("scrub").addEventListener("input", e => { i = +e.target.value; playing = false; syncPlay(); frame(); });
+
+// ---------------------------------------------------------------- figure
+const fig = $("figure"), S = 205, X0 = 150, Y0 = 380;
+const px = (x, y) => [X0 + S * x, Y0 - S * y];
+function drawFigure() {
+  const r = run(), g = geo(), p = g.pts, f = g.foot; fig.replaceChildren();
+  const [gx1, gy] = px(-0.7, f.ground_y_m), [gx2] = px(1.2, f.ground_y_m);
+  el("line", {x1: gx1, y1: gy, x2: gx2, y2: gy, stroke: css("--ground"), "stroke-width": 2}, fig);
+  const ank = px(0, 0), heel = px(...f.heel_m), ball = px(...f.ball_m);
+  el("polygon", {points: [ank, heel, ball].map(q => q.join(",")).join(" "), fill: "none", stroke: css("--bone"), "stroke-width": 3.5, "stroke-linejoin": "round"}, fig);
+  const k = px(p.knee.x[i], p.knee.y[i]), h = px(p.hip.x[i], p.hip.y[i]), top = px(p.hat_drawing_top.x[i], p.hat_drawing_top.y[i]);
+  el("polyline", {points: [ank, k, h].map(q => q.join(",")).join(" "), fill: "none", stroke: css("--bone"), "stroke-width": 7, "stroke-linecap": "round", "stroke-linejoin": "round"}, fig);
+  el("line", {x1: h[0], y1: h[1], x2: top[0], y2: top[1], stroke: css("--bone"), "stroke-width": 9, "stroke-linecap": "round"}, fig);
+  el("circle", {cx: top[0], cy: top[1] - 15, r: 14, fill: "none", stroke: css("--bone"), "stroke-width": 3.5}, fig);
+  const names = Object.keys(r.act).sort((a, b) => (r.act[a][i] + (a === selected ? 2 : 0)) - (r.act[b][i] + (b === selected ? 2 : 0)));
+  for (const m of names) {
+    const pts = g.paths[i][g.order.indexOf(m)].map(([x, y]) => px(x, y).join(",")).join(" "), a = r.act[m][i];
+    if (m === selected) el("polyline", {points: pts, fill: "none", stroke: css("--accent"), "stroke-width": 10 + 4 * a, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.3}, fig);
+    const line = el("polyline", {points: pts, fill: "none", stroke: heat(a), "stroke-width": 2.2 + 4 * a, "stroke-linecap": "round", "stroke-linejoin": "round", style: "cursor:pointer"}, fig);
+    el("title", {}, line).textContent = `${DATA.names[m]}: ${Math.round(100 * a)}% activation`;
+    line.addEventListener("click", () => select(m));
+  }
+  JOINTS.forEach(([j], n) => { const at = [ank, k, h][n]; el("circle", {cx: at[0], cy: at[1], r: 6, fill: css("--" + j), stroke: css("--surface"), "stroke-width": 2}, fig); });
+  el("text", {x: 12, y: 22, "font-size": 13, fill: css("--muted"), "font-family": css("--font-body")}, fig).textContent = `${BODY_LABEL[body]} body · ${r.mass.toFixed(1)} kg · ${r.stature.toFixed(2)} m · ${Object.keys(r.act).length} muscle units`;
+}
+function drawJoints() {
+  const r = run();
+  $("joints").innerHTML = JOINTS.map(([j, name]) => `<div class="joint"><span class="dot" style="background:${css("--" + j)}"></span>${name} bend<b>${fmt(r.q[j][i])}°</b>${fmt(Math.abs(r.tau[j][i]), 0)} N·m torque</div>`).join("");
+  $("time").textContent = `${T[i].toFixed(1)} s`;
+  $("scrub").value = i;
+}
+function drawBars() {
+  const r = run(), top = Object.keys(r.act).sort((a, b) => r.act[b][i] - r.act[a][i]).slice(0, 6);
+  $("bars").innerHTML = top.map(m => { const a = r.act[m][i];
+    return `<div class="bar ${m === selected ? "sel" : ""}" data-m="${m}"><div class="track"><div class="fill" style="width:${(100 * a).toFixed(1)}%;background:${heat(a)}"></div><span class="name">${esc(DATA.names[m])}</span></div><span class="pct">${Math.round(100 * a)}%</span></div>`; }).join("");
+  [...$("bars").children].forEach(b => b.onclick = () => select(b.dataset.m));
+}
+function select(m) { selected = m; frame(); drawCard(); drawEntry(); }
+function drawCard() {
+  const c = DATA.muscles[selected], r = run(), inSet = selected in r.act;
+  const lumped = c.muscles.length > 1 ? `<p class="small" style="margin:6px 0 0">One modeled unit standing in for ${c.muscles.length} real muscles: ${c.muscles.map(esc).join(" and ")}.</p>` : "";
+  const notes = c.model_notes.length ? `<p class="callout" style="margin:12px 0 0;font-size:15px"><b>In the model:</b> ${c.model_notes.map(n => `this unit's path produces ${esc(n.drives)} at the ${esc(n.joint)} (${n.kind === "model and source disagree" ? "the model and the anatomy source disagree" : "a side effect of the flat, 2D model"}; ${n.knees.length > 1 ? "both knee types" : esc(n.knees[0]) + " knee only"})`).join("; ")}. A declared difference, confirmed against OpenSim.</p>` : "";
+  $("card").innerHTML = `<span class="tag hot">${esc(c.everyday)}</span><h3 style="font-size:26px;margin:6px 0 0">${esc(DATA.names[selected])}</h3>${lumped}
+    <dl><dt>Anatomy says</dt><dd>${c.does.map(esc).join(", ") || "—"}</dd>
+    <dt>Crosses</dt><dd>${c.crosses.map(esc).join(", ")}</dd>
+    <dt>Nerve</dt><dd>${c.nerves.map(esc).join(", ") || "—"}</dd>
+    <dt>Activation</dt><dd id="card-effort">${inSet ? Math.round(100 * r.act[selected][i]) + "%" : "not in this muscle set"}</dd>
+    <dt>Fact source</dt><dd>${c.sources.map(s => s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>` : esc(s.title)).join("<br>")}</dd></dl>
+    ${notes}<p class="small" style="margin:10px 0 0">“Anatomy says” is from the knowledge map. “Extension” means straightening a joint; “flexion” means bending it.</p>`;
+}
+function frame() { drawFigure(); drawJoints(); drawBars(); const e = $("card-effort"); if (e) { const r = run(); e.textContent = selected in r.act ? Math.round(100 * r.act[selected][i]) + "%" : "not in this muscle set"; } }
+function tick(ts) {
+  if (playing) { if (last === null) last = ts; const dt = (ts - last) / 1000, step = T[1] - T[0], adv = Math.floor(dt / step);
+    if (adv > 0) { i = (i + adv) % N; last = ts - (dt - adv * step) * 1000; frame(); } } else last = null;
+  requestAnimationFrame(tick);
+}
+
+// ---------------------------------------------------------------- 2 predict
+const Q = DATA.quiz, B = DATA.bottom;
+$("quiz").innerHTML = Q.options.map(g => `<button type="button" data-g="${esc(g)}">${esc(DATA.everyday[g])}<small>${esc(g.replace(" (out of plane)", ""))}</small></button>`).join("");
+[...$("quiz").children].forEach(b => b.onclick = () => reveal(b.dataset.g));
+function reveal(pick) {
+  const ans = Q.by_body.male.answer, peaks = Q.by_body.male.peaks;
+  [...$("quiz").children].forEach(b => { b.classList.toggle("right", b.dataset.g === ans); b.classList.toggle("wrong", b.dataset.g === pick && pick !== ans); });
+  const order = Object.keys(peaks).filter(g => peaks[g] > 0).sort((a, b) => peaks[b] - peaks[a]);
+  $("reveal").innerHTML = `<div class="grid2"><div class="panel"><h3>${pick === ans ? "You got it!" : "Not quite."} It's the ${esc(DATA.everyday[ans].toLowerCase())}.</h3>
+    <p style="margin:0 0 12px">At the bottom of this modeled squat (${T[B].toFixed(1)} s, knee bent ${fmt(DATA.sets["43"].male.q.knee[B])}°), ${Q.by_body.male.full.length === 3 ? "the three vasti muscles" : Q.by_body.male.full.map(m => DATA.names[m]).join(" and ")} in the quadriceps
+    reached 100% activation as the model worked out how to supply the required knee torque. Highest activation in each group at that moment, male body, all 43 units:</p><div class="bars">${order.map(g => { const a = peaks[g];
+      return `<div class="bar" style="cursor:default"><div class="track"><div class="fill" style="width:${(100 * a).toFixed(1)}%;background:${heat(a)}"></div><span class="name">${esc(DATA.everyday[g])}</span></div><span class="pct">${Math.round(100 * a)}%</span></div>`; }).join("")}</div></div>
+    <div class="panel"><h3>Scientists predict first, too</h3><p style="margin:0 0 6px">Before each run we wrote down what we expected, so we couldn't
+      quietly change the goal after seeing the answer. Results get reported either way.</p>
+      ${P.map(p => `<div class="pred"><span class="small">${esc(p.stage)}</span><span>${esc(p.text)}<br><span class="small">Recorded: ${esc(p.result)}</span></span><span class="chip ${p.outcome === "supported" ? "ok" : "no"}">${p.outcome === "supported" ? "Held up" : "Did not hold"}</span></div>`).join("")}</div></div>`;
+}
+
+// ---------------------------------------------------------------- 3 map
+$("pipe").innerHTML = [
+  ["1", "Textbook facts", "Medical references (StatPearls) say what each muscle attaches to, crosses and does."],
+  ["2", "Knowledge map", `${DATA.anatomy.total} muscles stored as linked facts, each with its source.`],
+  ["3", "General builder", "Code that knows no anatomy reads the map and assembles bones, joints and muscles."],
+  ["4", "Simulation", "Newton's laws, plus an optimizer that picks the muscle forces."],
+].map(([n, t, d]) => `<div class="step"><div class="num">${n}</div><h3 style="margin-top:6px">${t}</h3><p style="margin:0;font-size:16px">${d}</p></div>`).join("");
+var drawEntry = function () {
+  const c = DATA.muscles[selected];
+  const ent = c.entry_entity.replace(/^Right /, "");
+  $("entry-title").textContent = `${ent}, as the map stores it`;
+  $("entry-note").textContent = "An excerpt of the entry the builder reads (for the selected muscle " + DATA.names[selected] + "). Click a different muscle in the figure above to change it." +
+    (c.muscles.length > 1 ? ` This modeled unit stands for ${c.muscles.length} muscles; the entry shown is ${ent}'s.` : "") +
+    (c.entry_has_additions ? " Its knee links were added in the Stage D4 repair and are shown merged." : "");
+  $("entry").textContent = c.entry;
+};
+$("growth").innerHTML = `<b>14</b><span>→</span><b>${14 + G.added_d4}</b><span>→</span><b style="color:var(--hot)">${14 + G.added_d4 + G.added_d5}</b><span>muscles</span>`;
+$("growth-note").innerHTML = `Stage D4 added the iliopsoas (${G.added_d4} muscles), Stage D5 added ${G.added_d5} more. Files of simulation code changed in D5's data-only steps:
+  <b style="color:var(--ok)">${G.code_files_changed}</b>. Try the <a href="#meet">14 / 16 / All 43</a> switch above with the male body and watch the gluteus maximus activation drop.`;
+
+// ---------------------------------------------------------------- 4 mystery
+const K = DATA.knee;
+$("clues").innerHTML = [
+  ["Clue", `With 14 muscle units on a fixed hinge knee, the male and Gait2392 models came up short near the bottom of the squat (${K.male.hinge14.peak.toFixed(1)} and ${K.gait2392.hinge14.peak.toFixed(1)} N·m). The female model didn't.`],
+  ["Hypothesis", "Real knees roll and slide, so the joint's centre shifts as it bends. Could letting the knee's centre shift close the gap in our model?"],
+  ["Experiment", "We used OpenSim's moving-centre knee and recalculated how much torque the squat needed and how much leverage the muscles had. Same squat motion, same 14 muscle units."],
+  ["Result", `The male and Gait2392 gaps dropped to <b>${K.male.moving14.peak.toFixed(0)}</b>; the female model stayed at 0. Hypothesis supported.`],
+  ["Twist", `Later, with all 43 units on the hinge knee, the gaps shrank to ${K.male.hinge43.peak.toFixed(1)} and ${K.gait2392.hinge43.peak.toFixed(1)} N·m, but not to zero. The knee still matters.`],
+].map(([k, t]) => `<div class="clue"><div class="k">${k}</div>${t}</div>`).join("");
+let kbody = "male";
+segControl("knee-bodies", BODIES.map(b => [b, BODY_LABEL[b]]), kbody, v => { kbody = v; drawKnee(); });
+function drawKnee() {
+  const svg = $("knee-chart"); svg.replaceChildren(); const k = K[kbody];
+  const W = 560, H = 300, L = 46, Rr = 14, Tp = 16, Bt = 40, ymax = 7, tmax = T[N - 1];
+  const x = t => L + (W - L - Rr) * t / tmax, y = v => Tp + (H - Tp - Bt) * (1 - v / ymax);
+  for (let v = 0; v <= ymax; v += 1) { el("line", {x1: L, x2: W - Rr, y1: y(v), y2: y(v), stroke: css("--line")}, svg);
+    el("text", {x: L - 8, y: y(v) + 4, "text-anchor": "end", "font-size": 12, fill: css("--muted")}, svg).textContent = v; }
+  for (let t = 0; t <= tmax; t += 0.5) el("text", {x: x(t), y: H - Bt + 18, "text-anchor": "middle", "font-size": 12, fill: css("--muted")}, svg).textContent = t.toFixed(1);
+  el("text", {x: (L + W) / 2, y: H - 4, "text-anchor": "middle", "font-size": 12.5, fill: css("--muted")}, svg).textContent = "time (s) · bottom of the squat at " + T[B].toFixed(1) + " s";
+  el("text", {x: 12, y: Tp + 120, "font-size": 12.5, fill: css("--muted"), transform: `rotate(-90 12 ${Tp + 120})`, "text-anchor": "middle"}, svg).textContent = "missing torque (N·m)";
+  const line = (ys, color, w, dash) => el("polyline", {points: ys.map((v, n) => `${x(T[n])},${y(v)}`).join(" "), fill: "none", stroke: color, "stroke-width": w, "stroke-dasharray": dash || "", "stroke-linejoin": "round"}, svg);
+  line(k.hinge14.y, css("--hot"), 3.5); line(k.moving14.y, css("--ok"), 3.5, "8 5");
+  const hx = x(k.hinge43.time), hy = y(k.hinge43.peak);
+  el("circle", {cx: hx, cy: hy, r: 6, fill: css("--warm"), stroke: css("--surface"), "stroke-width": 2}, svg);
+    $("knee-legend").innerHTML = [["--hot", "solid", `Hinge knee, 14 units: peak ${k.hinge14.peak.toFixed(1)} N·m`],
+    ["--ok", "dashed", `Moving-centre knee, 14 units: peak ${k.moving14.peak.toFixed(1)} N·m`],
+    ["--warm", "dot", `Hinge knee, all 43 units: peak ${k.hinge43.peak.toFixed(1)} N·m`]].map(([c, kind, t]) =>
+    `<span style="display:inline-flex;align-items:center;gap:8px;margin-right:16px;font-size:14.5px;font-weight:700"><span style="display:inline-block;${kind === "dot" ? `width:12px;height:12px;border-radius:50%;background:var(${c})` : `width:26px;border-top:4px ${kind} var(${c})`}"></span>${t}</span>`).join("");
+  $("knee-note").textContent = kbody === "female" ? "The female body never fell short, even on the hinge knee: a smaller body needs less torque." :
+    "Hinge: official Stage D2 run. Moving-centre knee: official Stage D3 run. 43 units: Stage D5 (peak value only). The male peak is at 1.52 s, just after the bottom.";
+}
+function drawKneeDiagram() {
+  const s = $("knee-diagram"), bone = css("--bone"), ink = css("--ink-2"), hot = css("--hot");
+  const t = (x, y, txt, a = "middle") => { el("text", {x, y, "text-anchor": a, "font-size": 15, "font-weight": 700, fill: ink}, s).textContent = txt; };
+  // hinge
+  el("line", {x1: 130, y1: 40, x2: 130, y2: 150, stroke: bone, "stroke-width": 16, "stroke-linecap": "round"}, s);
+  el("line", {x1: 130, y1: 150, x2: 180, y2: 250, stroke: bone, "stroke-width": 16, "stroke-linecap": "round"}, s);
+  el("circle", {cx: 130, cy: 150, r: 11, fill: hot}, s);
+  t(130, 285, "Hinge: one fixed pin");
+  // real knee: rounded femur end on the tibia's flat top; the contact point moves as the knee bends
+  el("line", {x1: 360, y1: 40, x2: 360, y2: 128, stroke: bone, "stroke-width": 16, "stroke-linecap": "round"}, s);
+  el("ellipse", {cx: 364, cy: 146, rx: 30, ry: 24, fill: bone}, s);
+  el("line", {x1: 342, y1: 176, x2: 402, y2: 192, stroke: bone, "stroke-width": 10, "stroke-linecap": "round"}, s);
+  el("line", {x1: 374, y1: 188, x2: 420, y2: 262, stroke: bone, "stroke-width": 16, "stroke-linecap": "round"}, s);
+  el("path", {d: "M 352 140 Q 364 152 374 166", fill: "none", stroke: hot, "stroke-width": 4, "stroke-dasharray": "6 5"}, s);
+  el("circle", {cx: 352, cy: 140, r: 6, fill: hot}, s); el("circle", {cx: 374, cy: 166, r: 6, fill: hot}, s);
+  el("text", {x: 404, y: 140, "font-size": 14, fill: hot, "font-weight": 700}, s).textContent = "centre moves";
+  t(375, 285, "Real knee: rolls and slides");
+}
+
+// ---------------------------------------------------------------- 5 AI
+(function drawFlow() {
+  const s = $("flow"), ink = css("--ink"), muted = css("--muted");
+  const node = (cx, cy, color, title, sub) => { el("circle", {cx, cy, r: 70, fill: color, opacity: .14}, s); el("circle", {cx, cy, r: 70, fill: "none", stroke: color, "stroke-width": 3}, s);
+    el("text", {x: cx, y: cy - 4, "text-anchor": "middle", "font-size": 19, "font-weight": 800, fill: ink, "font-family": css("--font-display")}, s).textContent = title;
+    el("text", {x: cx, y: cy + 18, "text-anchor": "middle", "font-size": 13, fill: muted}, s).textContent = sub; };
+  const defs = el("defs", {}, s), mk = el("marker", {id: "arr", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse"}, defs);
+  el("path", {d: "M0,0 L10,5 L0,10 z", fill: muted}, mk);
+  const arrow = (d, label, lx, ly) => { el("path", {d, fill: "none", stroke: muted, "stroke-width": 2.5, "marker-end": "url(#arr)"}, s);
+    el("text", {x: lx, y: ly, "text-anchor": "middle", "font-size": 13.5, fill: ink, "font-weight": 700}, s).textContent = label; };
+  node(115, 105, css("--claude"), "AI builder", "writes the code");
+  node(405, 105, css("--chatgpt"), "AI reviewer", "re-runs and checks");
+  node(260, 265, css("--human"), "Student", "decides, merges");
+  arrow("M 190 78 Q 260 40 330 78", "proposal or code", 260, 36);
+  arrow("M 400 182 Q 380 240 338 258", "AGREE / AMEND", 430, 232);
+  arrow("M 184 262 Q 128 240 112 184", "accept, or fix it", 92, 238);
+})();
+const counts = R.reviews.flatMap(s => s.items).reduce((c, x) => (c[x.verdict] = (c[x.verdict] || 0) + 1, c), {});
+$("ladder-title").textContent = `${nReviews} ChatGPT reviews of Phase D work, through the Stage D5 build`;
+$("ladder-note").innerHTML = `A selection of the review records: each box is one review by ChatGPT of Claude's work, with its verdict read from the record (click to open it). <b style="color:var(--amend)">AMEND</b> = “fix this first” (${counts.AMEND || 0} times);
+  <b style="color:var(--ok)">AGREE</b> = “good to go” (${counts.AGREE || 0} times).`;
+const REPO = "https://github.com/Corb1nW/Independent-Study/blob/" + R.commit + "/docs/reviews/";
+$("ladder").innerHTML = R.reviews.map(s => `<div class="lad"><b>${esc(s.stage)}</b><div class="cells">${s.items.map(x => `<a class="cell ${x.verdict}" href="${REPO}${encodeURIComponent(x.file)}" target="_blank" rel="noopener" title="${esc(x.file)}">${x.verdict}</a>`).join("")}</div></div>`).join("");
+$("catches").innerHTML = R.catches.map(c => `<div class="panel catch"><span class="tag">${esc(c.tag)}</span><h3>${esc(c.title)}</h3><p style="margin:0;font-size:16px">${esc(c.text)}</p>
+  <a class="small" href="https://github.com/Corb1nW/Independent-Study/blob/${R.commit}/${esc(c.record)}" target="_blank" rel="noopener">Read the review record</a></div>`).join("");
+const C = DATA.checks;
+$("verify").innerHTML = [
+  [`${sci(C.opensim_length_m)} m`, "Largest difference between our muscle-path lengths and OpenSim's for the same model geometry. That's the size of the computer's rounding error. It checks the calculation, not the anatomy."],
+  [`${sci(C.two_methods_N_m)} N·m`, "Largest difference between two formulations of Newton's laws for the same model (the Newton–Euler method and Kane's method). Again, rounding level."],
+  ["Byte for byte", "ChatGPT re-ran the official Stage D5 run (commit 4c0e320) on its own and got an identical results file. Every run records the exact code version and a fingerprint of every input."],
+].map(([b, t]) => `<div class="panel verify"><b>${b}</b><p style="margin:8px 0 0;font-size:16px">${t}</p></div>`).join("");
+
+// ---------------------------------------------------------------- limits + provenance
+$("validity").innerHTML = `<b>In the project's own words:</b> this is a “${esc(DATA.validity.kind)}”. Physiological validity: ${esc(DATA.validity.physiological_validity)}; clinical validity: ${esc(DATA.validity.clinical_validity)}.`;
+$("prov").innerHTML = `<p><b>Where every number on this page comes from.</b> Simulation values are read from the project's archived official run files, each checked by its SHA-256 fingerprint:
+  ${Object.values(DATA.manifests).map(m => `<code>${esc(m.path)}</code>`).join(", ")}. Muscle facts come from the knowledge-map files those runs read. Review verdicts, the ${R.decisions} entries (D-001 to D-${String(R.decisions).padStart(3, "0")}) in the decision log,
+  the ${R.review_records} review record files and the ${R.merged_pull_requests} merged pull requests (through PR #${R.last_merged_pull_request}) are read from the repository at <code>${R.commit.slice(0, 7)}</code>. Automated tests: ${esc(R.tests)}.</p>
+  <p>The squat motion is designed, not measured; nothing here has been compared with measured human data. Presentation only: this page changes no model, data or result.
+  Repository: <a href="https://github.com/Corb1nW/Independent-Study">github.com/Corb1nW/Independent-Study</a>.</p>`;
+
+// ---------------------------------------------------------------- 3 ontology additions
+const O = DATA.ontology, TX = DATA.text;
+const nClasses = Object.keys(O.classes).length;
+$("onto-stats").innerHTML = [[nClasses, "classes (kinds of things)"], [O.entities, "entities, each with a permanent ID"],
+  [O.total_links, "relationship links"], [O.modules.length, "files (hip, lower limb, foot)"]]
+  .map(([b, t]) => `<div class="stat blue"><b>${b}</b><span>${t}</span></div>`).join("");
+$("onto-layers").innerHTML = `Most common classes: ${Object.entries(O.classes).slice(0, 5).map(([k, v]) => `${esc(k.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase())} (${v})`).join(", ")}.
+  Most common links: ${Object.entries(O.links).slice(0, 4).map(([k, v]) => `<code>${esc(k)}</code> (${v})`).join(", ")}. The project's first decision (D-001) set the bigger plan:
+  the ontology keeps <i>the physical human</i>, <i>the mathematical model</i>, <i>measurements</i>, <i>the task and environment</i>, and <i>conditions</i> apart. So far the
+  first two are built.`;
+const PRINCIPLE = {
+  anatomical_fact_is_separate_from_model_assumption: "Anatomy facts are kept separate from modeling shortcuts.",
+  entities_have_stable_ids: "Every entity has a permanent ID that never changes.",
+  relationships_use_controlled_predicates: "Links use a fixed vocabulary (CROSSES, INNERVATED_BY, …), never free text.",
+  numerical_parameters_require_provenance: "Every number must say where it came from.",
+  laterality_is_explicit: "Left and right are always stated.",
+  deferred_cross_module_attachments_are_documented: "Links still missing between files are written down, not forgotten.",
+};
+$("principles").innerHTML = O.principles.map(p => `<li>${esc(PRINCIPLE[p] || p)} <span class="small"><code>${esc(p)}</code></span></li>`).join("");
+$("onto-benefits").innerHTML = [
+  ["Build the model from data", "General-purpose code reads the map and assembles bones, joints and muscles. The code names no anatomy at all."],
+  ["Grow without new code", `Going from 14 to 43 muscle units meant adding facts. Simulation code files changed in D5's data-only steps: ${G.code_files_changed}.`],
+  ["Catch mistakes both ways", "The map checks the model and the model checks the map: missing knee links for four thigh muscles, on both legs, were found, and 20 places where the model's muscle paths differ from the anatomy are declared, not hidden (like the TFL)."],
+  ["Every fact traceable", "Each muscle card links the source behind it, and every number in the datasets must cite where it came from."],
+  ["One shared language", "The human and both AIs refer to the same IDs, so “the right semitendinosus” means exactly one thing to everyone."],
+  ["Ready for what's next", "Later, a weak or injured muscle is a changed property of one entity, a patient is new values for the same entities, and a new motion is a new task in the map. These are plans, not built yet."],
+].map(([t, d]) => `<div class="panel"><h3>${t}</h3><p>${d}</p></div>`).join("");
+const REL_COLOR = {CROSSES: "--hot", INNERVATED_BY: "--accent", ORIGINATES_FROM: "--hip", INSERTS_ON: "--ankle", PART_OF: "--muted"};
+function drawGraph() {
+  const svg = $("graph"), c = DATA.muscles[selected], ent = c.entry_entity.replace(/^Right /, ""); svg.replaceChildren();
+  $("graph-title").textContent = `${ent} in the knowledge map`;
+  const cx = 280, cy = 190, edges = c.graph, n = edges.length;
+  edges.forEach((e, k) => {
+    const a = -Math.PI / 2 + 2 * Math.PI * k / Math.max(n, 1), rx = 205, ry = 140;
+    const x = cx + rx * Math.cos(a), y = cy + ry * Math.sin(a), col = css(REL_COLOR[e.rel] || "--muted");
+    el("line", {x1: cx, y1: cy, x2: x, y2: y, stroke: col, "stroke-width": 2.5}, svg);
+    const mx = cx + (x - cx) * 0.64, my = cy + (y - cy) * 0.64, lw = 7 * e.rel.length + 10;
+    el("rect", {x: mx - lw / 2, y: my - 9, width: lw, height: 17, rx: 4, fill: css("--surface")}, svg);
+    el("text", {x: mx, y: my + 4, "text-anchor": "middle", "font-size": 10.5, "font-family": css("--font-data"), fill: col, "font-weight": 500}, svg).textContent = e.rel;
+    const w = Math.min(170, 14 + 7.2 * e.name.length);
+    el("rect", {x: x - w / 2, y: y - 15, width: w, height: 30, rx: 15, fill: css("--surface"), stroke: col, "stroke-width": 2}, svg);
+    const t = el("text", {x, y: y + 5, "text-anchor": "middle", "font-size": 12.5, fill: css("--ink"), "font-weight": 700}, svg);
+    t.textContent = e.name.length > 24 ? e.name.slice(0, 23) + "…" : e.name; el("title", {}, t).textContent = `${e.name} (${e.class}) · ${e.id}`;
+  });
+  el("circle", {cx, cy, r: 58, fill: css("--surface")}, svg);
+  el("circle", {cx, cy, r: 58, fill: css("--hot"), opacity: 0.14}, svg);
+  el("circle", {cx, cy, r: 58, fill: "none", stroke: css("--hot"), "stroke-width": 3}, svg);
+  const words = ent.split(" "), lines = words.length > 1 && ent.length > 12 ? [words.slice(0, Math.ceil(words.length / 2)).join(" "), words.slice(Math.ceil(words.length / 2)).join(" ")] : [ent];
+  lines.forEach((l, k) => { el("text", {x: cx, y: cy + 5 + (k - (lines.length - 1) / 2) * 16, "text-anchor": "middle", "font-size": 13.5, "font-weight": 800, fill: css("--ink")}, svg).textContent = l; });
+  if (!n) el("text", {x: cx, y: cy + 80, "text-anchor": "middle", "font-size": 13, fill: css("--muted")}, svg).textContent = "No links of these kinds recorded yet.";
+}
+const _drawEntry = drawEntry; drawEntry = function () { _drawEntry(); drawGraph(); };
+
+// ---------------------------------------------------------------- 5 roles additions
+const WHO = {claude: css("--claude"), chatgpt: css("--chatgpt")};
+$("reasons").innerHTML = TX.role_reasons.map(([t, d], k) => `<div class="panel"><div class="num" style="font-family:var(--font-display);font-weight:900;font-size:30px;color:var(--hot);line-height:1">${k + 1}</div><h3 style="margin-top:6px">${esc(t)}</h3><p>${esc(d)}</p></div>`).join("");
+$("caps").innerHTML = `<tr><th>Capability</th><th><span class="who" style="background:${WHO.claude}"></span>Claude</th><th><span class="who" style="background:${WHO.chatgpt}"></span>ChatGPT</th><th>Record</th></tr>` +
+  TX.capabilities.map(([c, a, b, r]) => `<tr><td>${esc(c)}</td><td>${esc(a)}</td><td>${esc(b)}</td><td class="src">${esc(r)}</td></tr>`).join("");
+$("both").innerHTML = `Both models have done both jobs. Merged branches: Claude ${R.branches_by_model.claude}, ChatGPT ${R.branches_by_model.chatgpt}.
+  Files in the review directory by named author: ChatGPT ${R.reviews_by_model.chatgpt}, Claude ${R.reviews_by_model.claude} (at <code>${R.commit.slice(0, 7)}</code>).`;
+
+// ---------------------------------------------------------------- 6 GitHub
+(function drawGit() {
+  const s = $("gitgraph"), main = css("--ink-2"), cl = css("--claude"), gp = css("--chatgpt"), hu = css("--human"), ink = css("--ink");
+  const yM = 165, yB = 85, yR = 250;
+  const txt = (x, y, t, o = {}) => { el("text", Object.assign({x, y, "font-size": 13, fill: ink}, o), s).textContent = t; };
+  [["Claude builds", cl], ["ChatGPT reviews", gp], ["Corbin merges", hu]].forEach(([t, c], k) => { el("circle", {cx: 26 + k * 170, cy: 22, r: 7, fill: c}, s); txt(38 + k * 170, 27, t, {"font-weight": 700}); });
+  el("line", {x1: 20, y1: yM, x2: 960, y2: yM, stroke: main, "stroke-width": 5, "stroke-linecap": "round"}, s);
+  txt(24, yM + 26, "main (protected)", {"font-weight": 700, fill: main});
+  el("path", {d: `M 110 ${yM} C 150 ${yM} 150 ${yB} 190 ${yB} L 690 ${yB} C 730 ${yB} 730 ${yM} 770 ${yM}`, fill: "none", stroke: cl, "stroke-width": 4}, s);
+  txt(190, yB - 18, "phase-d/claude-d5-build", {"font-family": css("--font-data"), fill: cl, "font-weight": 500});
+  [[250, "data-only steps"], [400, "official run 4c0e320"], [620, "fix for D5-B01"]].forEach(([x, t]) => {
+    el("circle", {cx: x, cy: yB, r: 8, fill: cl}, s); txt(x, yB + 26, t, {"text-anchor": "middle", "font-size": 12.5});
+  });
+  el("path", {d: `M 330 ${yM} C 370 ${yM} 370 ${yR} 410 ${yR} L 790 ${yR} C 830 ${yR} 830 ${yM} 870 ${yM}`, fill: "none", stroke: gp, "stroke-width": 4}, s);
+  txt(560, yR + 30, "reviews/chatgpt-d5-build-629c6b4", {"text-anchor": "middle", "font-family": css("--font-data"), fill: gp, "font-weight": 500});
+  el("circle", {cx: 510, cy: yR, r: 8, fill: gp}, s); txt(510, yR - 14, "review of 629c6b4: AMEND (D5-B01)", {"text-anchor": "middle", "font-size": 12.5});
+  [[770, "PR #55 merged", -20], [870, "PR #56 merged", -20]].forEach(([x, t, dy]) => { el("circle", {cx: x, cy: yM, r: 11, fill: hu, stroke: css("--surface"), "stroke-width": 3}, s); txt(x + (x === 770 ? -64 : 64), yM + dy, t, {"text-anchor": "middle", "font-size": 12.5, "font-weight": 700, fill: hu}); });
+  el("circle", {cx: 110, cy: yM, r: 7, fill: main}, s); el("circle", {cx: 330, cy: yM, r: 7, fill: main}, s);
+})();
+$("gh-stats").innerHTML = [[R.merged_pull_requests, "pull requests merged by Corbin"], [R.review_branches, "of them were ChatGPT review branches"], [R.review_records, "review records stored in the repository"], [R.decisions, "decision-log entries, versioned with the code"]]
+  .map(([b, t]) => `<div class="stat blue"><b>${b}</b><span>${t}</span></div>`).join("");
+$("gh-cards").innerHTML = TX.github.map(([t, d]) => `<div class="panel"><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join("");
+
+// ---------------------------------------------------------------- 7 ethics, 10 lessons
+const srcCards = (rows, label) => rows.map(([t, d, r]) => `<div class="panel"><h3>${esc(t)}</h3><p>${esc(d)}</p><span class="src">${label}${esc(r)}</span></div>`).join("");
+$("ethics-cards").innerHTML = srcCards(TX.ethics, "Record: ");
+$("lesson-cards").innerHTML = srcCards(TX.lessons, "Record: ");
+$("improve-cards").innerHTML = srcCards(TX.improvements, "Builds on: ");
+(function drawBig() {
+  const s = $("bigflow"), ink = css("--ink"), mut = css("--muted");
+  const steps = [["Question", "pre-registered", "--accent"], ["AI builds", "own signed identity", "--claude"], ["Automatic gates", "tests + exact rebuild", "--muted"],
+    ["AI review", "second model", "--chatgpt"], ["Expert review", "faculty + statistician", "--hip"], ["Human decides", "and merges", "--human"], ["Public release", "citable version", "--hot"]];
+  const w = 122, gap = 20, y = 80;
+  steps.forEach(([t, sub, c], k) => {
+    const x = 10 + k * (w + gap), col = css(c);
+    el("rect", {x, y, width: w, height: 86, rx: 14, fill: col, opacity: .13}, s);
+    el("rect", {x, y, width: w, height: 86, rx: 14, fill: "none", stroke: col, "stroke-width": 2.5}, s);
+    el("text", {x: x + w / 2, y: y + 38, "text-anchor": "middle", "font-size": 13.5, "font-weight": 800, fill: ink, "font-family": css("--font-display")}, s).textContent = t;
+    el("text", {x: x + w / 2, y: y + 60, "text-anchor": "middle", "font-size": 11.5, fill: mut}, s).textContent = sub;
+    if (k < steps.length - 1) el("text", {x: x + w + gap / 2, y: y + 49, "text-anchor": "middle", "font-size": 18, fill: mut, "font-weight": 700}, s).textContent = "›";
+  });
+  el("path", {d: `M ${10 + 3 * (w + gap) + w / 2} ${y + 92} Q ${10 + 2 * (w + gap)} ${y + 150} ${10 + 1 * (w + gap) + w / 2} ${y + 92}`, fill: "none", stroke: mut, "stroke-width": 2, "stroke-dasharray": "6 5"}, s);
+  el("text", {x: 10 + 2 * (w + gap) + w / 2, y: y + 148, "text-anchor": "middle", "font-size": 12.5, fill: mut}, s).textContent = "AMEND: fix and resubmit (same as now)";
+  el("text", {x: 500, y: 34, "text-anchor": "middle", "font-size": 13.5, fill: mut}, s).textContent = "Every step leaves a permanent record, as in this project";
+})();
+
+frame(); drawCard(); drawEntry(); drawKnee(); drawKneeDiagram(); requestAnimationFrame(tick);
+</script>
+</body>
+</html>
