@@ -158,6 +158,25 @@ def test_a_different_drawing_stops_the_build(official):
         ov.muscle_sets(d5, bad3, growth, d3)
 
 
+def test_interactive_elements_are_on_the_page():
+    """Q95: the explorer, spotlight, speed control and face-off read only the embedded data (no new values)."""
+    html = PAGE.read_text(encoding="utf-8")
+    for marker in ('id="picker"', 'id="act-chart"', 'id="body-bars"', 'id="speeds"', 'id="spots"', 'id="faceoff"'):
+        assert marker in html
+
+
+def test_face_off_has_pairs_to_draw(data):
+    """The face-off draws two units from different groups whose activations at the bottom differ by at least 15
+    percentage points, one of them at 20% or more. Every body must offer such pairs."""
+    i = data["bottom"]
+    group = {m: g for g, ms in data["groups"] for m in ms}
+    for body, run in data["sets"]["43"].items():
+        a = {m: v[i] for m, v in run["act"].items()}
+        pairs = [(x, y) for x in a for y in a if x < y and group[x] != group[y]
+                 and abs(a[x] - a[y]) >= 0.15 and max(a[x], a[y]) >= 0.2]
+        assert len(pairs) >= 20, body
+
+
 def test_page_loads_no_scripts_from_outside():
     html = PAGE.read_text(encoding="utf-8")
     assert "<script src" not in html
